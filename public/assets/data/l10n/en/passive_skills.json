@@ -1,0 +1,1754 @@
+{
+  "AirDash_1": {
+    "localized_name": "Aerial Dash +1",
+    "description": "Aerial Dash +1"
+  },
+  "AirDash_2": {
+    "localized_name": "Aerial Dash +2",
+    "description": "Aerial Dash +2"
+  },
+  "AirDash_3": {
+    "localized_name": "Aerial Dash +3",
+    "description": "Aerial Dash +3"
+  },
+  "AirDash_4": {
+    "localized_name": "Aerial Dash +4",
+    "description": "Aerial Dash +4"
+  },
+  "Alien": {
+    "localized_name": "Otherworldly Cells",
+    "description": "Attack +10.0% Fire Damage Reduction 15.0% Electric Damage Reduction 15.0%"
+  },
+  "Attack_ACC_up1": {
+    "localized_name": "Attack Up Lv. 1",
+    "description": "Attack +5.0%"
+  },
+  "Attack_ACC_up1_Armor": {
+    "localized_name": "Attack Up (S) Lv. 1",
+    "description": "Attack +3.0%"
+  },
+  "Attack_ACC_up1_Otomo_Only_Equip": {
+    "localized_name": "Pal Attack Up Lv. 1",
+    "description": "Attack +4.0%"
+  },
+  "Attack_ACC_up2": {
+    "localized_name": "Attack Up Lv. 2",
+    "description": "Attack +10.0%"
+  },
+  "Attack_ACC_up2_Armor": {
+    "localized_name": "Attack Up (S) Lv. 2",
+    "description": "Attack +6.0%"
+  },
+  "Attack_ACC_up2_Otomo_Only_Equip": {
+    "localized_name": "Pal Attack Up Lv. 2",
+    "description": "Attack +8.0%"
+  },
+  "Attack_ACC_up3": {
+    "localized_name": "Attack Up Lv. 3",
+    "description": "Attack +15.0%"
+  },
+  "Attack_ACC_up3_Armor": {
+    "localized_name": "Attack Up (S) Lv. 3",
+    "description": "Attack +9.0%"
+  },
+  "Attack_ACC_up3_Otomo_Only_Equip": {
+    "localized_name": "Pal Attack Up Lv. 3",
+    "description": "Attack +12.0%"
+  },
+  "Attack_ACC_up4": {
+    "localized_name": "Attack Up Lv. 4",
+    "description": "Attack +20.0%"
+  },
+  "Attack_ACC_up4_Armor": {
+    "localized_name": "Attack Up (S) Lv. 4",
+    "description": "Attack +12.0%"
+  },
+  "Attack_ACC_up4_Otomo_Only_Equip": {
+    "localized_name": "Pal Attack Up Lv. 4",
+    "description": "Attack +16.0%"
+  },
+  "AutoHPRegeneRate_Passive": {
+    "localized_name": "Healing Coach",
+    "description": "Player Auto Health Regeneration Rate +5.0%"
+  },
+  "AvoidDurationUp_EquipSkill_2": {
+    "localized_name": "Extended Dodge Invincibility",
+    "description": "AvoidDurationUp_EquipSkill +20.0%"
+  },
+  "BossDefeatReward_AmaterasuWolf_Dark": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_Anubis": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_BadCatgirl": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_BerryGoat_Dark": {
+    "localized_name": "Grass Damage Enhancement (Medium)",
+    "description": "Grass Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_BlackMetalDragon": {
+    "localized_name": "Dragon Damage Enhancement (Medium)",
+    "description": "Dragon Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_BlackPuppy": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_BlueDragon": {
+    "localized_name": "Water Damage Enhancement (Small)",
+    "description": "Water Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_BlueThunderHorse": {
+    "localized_name": "Electric Damage Enhancement (Medium)",
+    "description": "Electric Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_BlueberryFairy": {
+    "localized_name": "Grass Damage Enhancement (Medium)",
+    "description": "Grass Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_CactusDoll": {
+    "localized_name": "Grass Damage Enhancement (Small)",
+    "description": "Grass Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_CaptainPenguin": {
+    "localized_name": "Water Damage Enhancement (Small)",
+    "description": "Water Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_CatMage": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_CatVampire": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_CubeTurtle": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_CubeTurtle_Neutral": {
+    "localized_name": "Neutral Damage Enhancement (Medium)",
+    "description": "Neutral Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_DarkScorpion": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_DarkScorpion_Ground": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_DomeArmorDragon": {
+    "localized_name": "Dragon Damage Enhancement (Large)",
+    "description": "Dragon Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_ElecLizard": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_ElecPanda": {
+    "localized_name": "Electric Damage Enhancement (Medium)",
+    "description": "Electric Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_ElecSnail": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_FairyDragon": {
+    "localized_name": "Dragon Damage Enhancement (Small)",
+    "description": "Dragon Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_FengyunDeeper": {
+    "localized_name": "Neutral Damage Enhancement (Small)",
+    "description": "Neutral Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_FengyunDeeper_Electric": {
+    "localized_name": "Electric Damage Enhancement (Medium)",
+    "description": "Electric Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_FireKirin": {
+    "localized_name": "Fire Damage Enhancement (Small)",
+    "description": "Fire Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_FlameBuffalo": {
+    "localized_name": "Fire Damage Enhancement (Small)",
+    "description": "Fire Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_FlowerDinosaur_Electric": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_FlowerDoll": {
+    "localized_name": "Grass Damage Enhancement (Small)",
+    "description": "Grass Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_FoxExorcist": {
+    "localized_name": "Fire Damage Enhancement (Medium)",
+    "description": "Fire Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_FoxMage": {
+    "localized_name": "Fire Damage Enhancement (Small)",
+    "description": "Fire Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_GhostDragon": {
+    "localized_name": "Dragon Damage Enhancement (Medium)",
+    "description": "Dragon Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_GhostRabbit": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_GoldenHorse": {
+    "localized_name": "Ground Damage Enhancement (Medium)",
+    "description": "Earth Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_GrassGolem": {
+    "localized_name": "Grass Damage Enhancement (Medium)",
+    "description": "Grass Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_GrassGolem_Dark": {
+    "localized_name": "Dark Damage Enhancement (Medium)",
+    "description": "Dark Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_GrassMammoth": {
+    "localized_name": "Grass Damage Enhancement (Medium)",
+    "description": "Grass Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_GrassPanda_Electric": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_GrassRabbitMan": {
+    "localized_name": "Grass Damage Enhancement (Small)",
+    "description": "Grass Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_GrimGirl": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_HawkBird": {
+    "localized_name": "Neutral Damage Enhancement (Small)",
+    "description": "Neutral Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_HerculesBeetle": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_HerculesBeetle_Ground": {
+    "localized_name": "Ground Damage Enhancement (Medium)",
+    "description": "Earth Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_Horus_Water": {
+    "localized_name": "Water Damage Enhancement (Medium)",
+    "description": "Water Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_IceFox": {
+    "localized_name": "Ice Damage Enhancement (Small)",
+    "description": "Ice Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_IceHorse": {
+    "localized_name": "Ice Damage Enhancement (Large)",
+    "description": "Ice Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_IceHorse_Dark": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_IceNarwhal": {
+    "localized_name": "Ice Damage Enhancement (Large)",
+    "description": "Ice Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_IceNarwhal_Fire": {
+    "localized_name": "Fire Damage Enhancement (Large)",
+    "description": "Fire Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_JetDragon": {
+    "localized_name": "Dragon Damage Enhancement (Large)",
+    "description": "Dragon Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_KabukiMan": {
+    "localized_name": "Fire Damage Enhancement (Medium)",
+    "description": "Fire Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_KingAlpaca": {
+    "localized_name": "Neutral Damage Enhancement (Small)",
+    "description": "Neutral Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_KingAlpaca_Ice": {
+    "localized_name": "Ice Damage Enhancement (Medium)",
+    "description": "Ice Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_KingBahamut": {
+    "localized_name": "Fire Damage Enhancement (Large)",
+    "description": "Fire Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_Kirin": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_Kitsunebi_Ice": {
+    "localized_name": "Ice Damage Enhancement (Large)",
+    "description": "Ice Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_LazyCatfish": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_LazyDragon_Electric": {
+    "localized_name": "Dragon Damage Enhancement (Small)",
+    "description": "Dragon Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_LilyQueen": {
+    "localized_name": "Grass Damage Enhancement (Large)",
+    "description": "Grass Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_LilyQueen_Dark": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_LotusDragon": {
+    "localized_name": "Water Damage Enhancement (Medium)",
+    "description": "Water Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_Manticore": {
+    "localized_name": "Fire Damage Enhancement (Small)",
+    "description": "Fire Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_MoonChild": {
+    "localized_name": "Dark Damage Enhancement (Medium)",
+    "description": "Dark Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_MopKing": {
+    "localized_name": "Ice Damage Enhancement (Small)",
+    "description": "Ice Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_MushroomLady": {
+    "localized_name": "Grass Damage Enhancement (Small)",
+    "description": "Grass Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_Mutant": {
+    "localized_name": "Neutral Damage Enhancement (Small)",
+    "description": "Neutral Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_MysteryMask": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_NaughtyCat": {
+    "localized_name": "Neutral Damage Enhancement (Small)",
+    "description": "Neutral Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_NightBlueHorse": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_PinkRabbit_Grass": {
+    "localized_name": "Grass Damage Enhancement (Medium)",
+    "description": "Grass Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_PlantSlime": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_PoseidonOrca": {
+    "localized_name": "Water Damage Enhancement (Large)",
+    "description": "Water Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_PurpleSpider": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_QueenBee": {
+    "localized_name": "Grass Damage Enhancement (Small)",
+    "description": "Grass Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_RaijinDaughter_Water": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_RockBeast": {
+    "localized_name": "Ground Damage Enhancement (Medium)",
+    "description": "Earth Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_RockBeast_Ice": {
+    "localized_name": "Ice Damage Enhancement (Medium)",
+    "description": "Ice Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_Ronin": {
+    "localized_name": "Fire Damage Enhancement (Medium)",
+    "description": "Fire Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_SaintCentaur_1": {
+    "localized_name": "Neutral Damage Enhancement (Large)",
+    "description": "Neutral Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_SaintCentaur_2": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_SakuraSaurus": {
+    "localized_name": "Grass Damage Enhancement (Small)",
+    "description": "Grass Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_SakuraSaurus_Water": {
+    "localized_name": "Water Damage Enhancement (Small)",
+    "description": "Water Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_ScorpionMan_Electric": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_SkyDragon": {
+    "localized_name": "Dragon Damage Enhancement (Small)",
+    "description": "Dragon Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_Suzaku": {
+    "localized_name": "Fire Damage Enhancement (Large)",
+    "description": "Fire Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_ThunderBird": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_ThunderFluffyBird": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_Umihebi": {
+    "localized_name": "Water Damage Enhancement (Medium)",
+    "description": "Water Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_VioletFairy": {
+    "localized_name": "Grass Damage Enhancement (Medium)",
+    "description": "Grass Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_VolcanicMonster": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_VolcanoDragon": {
+    "localized_name": "Fire Damage Enhancement (Small)",
+    "description": "Fire Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_VolcanoDragon_Ice": {
+    "localized_name": "Ice Damage Enhancement (Medium)",
+    "description": "Ice Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_WeaselDragon": {
+    "localized_name": "Ice Damage Enhancement (Small)",
+    "description": "Ice Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_Werewolf_Ice": {
+    "localized_name": "Ice Damage Enhancement (Large)",
+    "description": "Ice Attack Damage Increase 3.0%"
+  },
+  "BossDefeatReward_WhiteDeer": {
+    "localized_name": "Neutral Damage Enhancement (Medium)",
+    "description": "Neutral Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_WhiteDeer_Dark": {
+    "localized_name": "Dark Damage Enhancement (Medium)",
+    "description": "Dark Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_WhiteMoth": {
+    "localized_name": "Ice Damage Enhancement (Small)",
+    "description": "Ice Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_WhiteShieldDragon": {
+    "localized_name": "Dragon Damage Enhancement (Medium)",
+    "description": "Dragon Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_WhiteTiger_Ground": {
+    "localized_name": "Ground Damage Enhancement (Medium)",
+    "description": "Earth Attack Damage Increase 2.0%"
+  },
+  "BossDefeatReward_WingGolem": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "BossDefeatReward_Yeti_Grass": {
+    "localized_name": "Grass Damage Enhancement (Small)",
+    "description": "Grass Attack Damage Increase 1.0%"
+  },
+  "CaptureLevel_Up_1": {
+    "localized_name": "Capture Strength +1",
+    "description": "Capture Power +1.0"
+  },
+  "CaptureLevel_Up_2": {
+    "localized_name": "Capture Strength +2",
+    "description": "Capture Power +2.0"
+  },
+  "CaptureLevel_Up_3": {
+    "localized_name": "Capture Strength +3",
+    "description": "Capture Power +3.0"
+  },
+  "CaptureLevel_Up_4": {
+    "localized_name": "Capture Strength +4",
+    "description": "Capture Power +4.0"
+  },
+  "CaptureLevel_Up_5": {
+    "localized_name": "Capture Strength +5",
+    "description": "Capture Power +5.0"
+  },
+  "CaptureLevel_Up_6": {
+    "localized_name": "Capture Strength +6",
+    "description": "Capture Power +6.0"
+  },
+  "CollectItem_Berries": {
+    "localized_name": "Berry Picker",
+    "description": null
+  },
+  "CollectItem_Egg": {
+    "localized_name": "Egg Layer",
+    "description": null
+  },
+  "CollectItem_Milk": {
+    "localized_name": "Milk Maker",
+    "description": null
+  },
+  "CollectItem_Money": {
+    "localized_name": "Gold Digger",
+    "description": null
+  },
+  "CollectItem_Sweets": {
+    "localized_name": "Confectioner",
+    "description": null
+  },
+  "CollectItem_Wool_Alpaca": {
+    "localized_name": "Wool Maker",
+    "description": null
+  },
+  "CollectItem_Wool_SheepBall": {
+    "localized_name": "Wool Maker",
+    "description": null
+  },
+  "CollectItem_Wool_WhiteMoth": {
+    "localized_name": "Silk Spinner",
+    "description": null
+  },
+  "CoolTimeReduction_Down_1": {
+    "localized_name": "Easygoing",
+    "description": "Active skill cooldown extension -15.0%"
+  },
+  "CoolTimeReduction_Up_1": {
+    "localized_name": "Serenity",
+    "description": "Active skill cooldown reduction 30.0% Attack +10.0%"
+  },
+  "CoolTimeReduction_Up_2": {
+    "localized_name": "Impatient",
+    "description": "Active skill cooldown reduction 15.0%"
+  },
+  "CoolTimeReduction_Up_3": {
+    "localized_name": "Tempest Fury",
+    "description": "Active skill cooldown reduction 0.0% Attack +0.0%"
+  },
+  "CraftSpeed_down1": {
+    "localized_name": "Clumsy",
+    "description": "Work Speed -10.0%"
+  },
+  "CraftSpeed_down2": {
+    "localized_name": "Slacker",
+    "description": "Work Speed -30.0%"
+  },
+  "CraftSpeed_up1": {
+    "localized_name": "Serious",
+    "description": "Work Speed +20.0%"
+  },
+  "CraftSpeed_up2": {
+    "localized_name": "Artisan",
+    "description": "Work Speed +50.0%"
+  },
+  "CraftSpeed_up3": {
+    "localized_name": "Remarkable Craftsmanship",
+    "description": "Work Speed +75.0%"
+  },
+  "Defense_ACC_up1_Otomo_Only_Equip": {
+    "localized_name": "Pal Defense Up Lv. 1",
+    "description": "Defense +5.0%"
+  },
+  "Defense_ACC_up2_Otomo_Only_Equip": {
+    "localized_name": "Pal Defense Up Lv. 2",
+    "description": "Defense +10.0%"
+  },
+  "Defense_ACC_up3_Otomo_Only_Equip": {
+    "localized_name": "Pal Defense Up Lv. 3",
+    "description": "Defense +15.0%"
+  },
+  "Defense_ACC_up4_Otomo_Only_Equip": {
+    "localized_name": "Pal Defense Up Lv. 4",
+    "description": "Defense +20.0%"
+  },
+  "Deffence_down1": {
+    "localized_name": "Downtrodden",
+    "description": "Defense -10.0%"
+  },
+  "Deffence_down2": {
+    "localized_name": "Brittle",
+    "description": "Defense -20.0%"
+  },
+  "Deffence_up1": {
+    "localized_name": "Hard Skin",
+    "description": "Defense +10.0%"
+  },
+  "Deffence_up2": {
+    "localized_name": "Burly Body",
+    "description": "Defense +20.0% Immune to Flinch"
+  },
+  "Deffence_up2_2": {
+    "localized_name": "Heavyweight",
+    "description": "Defense +20.0% Immune to Knockback"
+  },
+  "Deffence_up3": {
+    "localized_name": "Diamond Body",
+    "description": "Defense +30.0% Immune to Flinch Immune to Knockback"
+  },
+  "Defuser_ExplosiveSpore_EquipSkill": {
+    "localized_name": "Explosion Immunity",
+    "description": "Defuser_ExplosiveSpore +1.0 ExplosionResist +100.0%"
+  },
+  "DesertBoss": {
+    "localized_name": "Above the Law",
+    "description": "Merchant price bonus +25.0% (Does not stack) While fighting together, all criminal acts become legal."
+  },
+  "ElectricBoss": {
+    "localized_name": "Flameheart",
+    "description": "Faster Health recovery when afflicted with Burn. Every time the Player dances for 1 second, Increase Axel's Attack and Defense by +3.0% This effect stacks up to 30 times. Once 10 seconds have passed after the last application, the stack decreases by 3 every second."
+  },
+  "ElementBoost_Aqua_1_PAL": {
+    "localized_name": "Hydromaniac",
+    "description": "Water Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Aqua_2_PAL": {
+    "localized_name": "Lord of the Sea",
+    "description": "Water Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Dark_1_BossDefeat": {
+    "localized_name": "Dark Damage Enhancement (Small)",
+    "description": "Dark Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Dark_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Dark Damage Enhancement Lv. 1",
+    "description": "Dark Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Dark_1_PAL": {
+    "localized_name": "Veil of Darkness",
+    "description": "Dark Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Dark_2_BossDefeat": {
+    "localized_name": "Dark Damage Enhancement (Medium)",
+    "description": "Dark Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Dark_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Dark Damage Enhancement Lv. 2",
+    "description": "Dark Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Dark_2_PAL": {
+    "localized_name": "Lord of the Underworld",
+    "description": "Dark Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Dark_3_BossDefeat": {
+    "localized_name": "Dark Damage Enhancement (Large)",
+    "description": "Dark Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Dark_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Dark Damage Enhancement Lv. 3",
+    "description": "Dark Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Dark_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Dark Damage Enhancement Lv. 4",
+    "description": "Dark Attack Damage Increase 20.0%"
+  },
+  "ElementBoost_Dragon_1_BossDefeat": {
+    "localized_name": "Dragon Damage Enhancement (Small)",
+    "description": "Dragon Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Dragon_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Dragon Damage Enhancement Lv. 1",
+    "description": "Dragon Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Dragon_1_PAL": {
+    "localized_name": "Blood of the Dragon",
+    "description": "Dragon Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Dragon_2_BossDefeat": {
+    "localized_name": "Dragon Damage Enhancement (Medium)",
+    "description": "Dragon Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Dragon_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Dragon Damage Enhancement Lv. 2",
+    "description": "Dragon Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Dragon_2_PAL": {
+    "localized_name": "Divine Dragon",
+    "description": "Dragon Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Dragon_3_BossDefeat": {
+    "localized_name": "Dragon Damage Enhancement (Large)",
+    "description": "Dragon Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Dragon_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Dragon Damage Enhancement Lv. 3",
+    "description": "Dragon Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Dragon_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Dragon Damage Enhancement Lv. 4",
+    "description": "Dragon Attack Damage Increase 20.0%"
+  },
+  "ElementBoost_Earth_1_BossDefeat": {
+    "localized_name": "Ground Damage Enhancement (Small)",
+    "description": "Earth Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Earth_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Ground Damage Enhancement Lv. 1",
+    "description": "Earth Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Earth_1_PAL": {
+    "localized_name": "Power of Gaia",
+    "description": "Earth Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Earth_2_BossDefeat": {
+    "localized_name": "Ground Damage Enhancement (Medium)",
+    "description": "Earth Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Earth_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Ground Damage Enhancement Lv. 2",
+    "description": "Earth Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Earth_2_PAL": {
+    "localized_name": "Earth Emperor",
+    "description": "Earth Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Earth_3_BossDefeat": {
+    "localized_name": "Ground Damage Enhancement (Large)",
+    "description": "Earth Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Earth_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Ground Damage Enhancement Lv. 3",
+    "description": "Earth Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Earth_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Ground Damage Enhancement Lv. 4",
+    "description": "Earth Attack Damage Increase 20.0%"
+  },
+  "ElementBoost_Electricity_1_BossDefeat": {
+    "localized_name": "Electric Damage Enhancement (Small)",
+    "description": "Electric Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Electricity_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Electric Damage Enhancement Lv. 1",
+    "description": "Electric Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Electricity_2_BossDefeat": {
+    "localized_name": "Electric Damage Enhancement (Medium)",
+    "description": "Electric Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Electricity_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Electric Damage Enhancement Lv. 2",
+    "description": "Electric Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Electricity_3_BossDefeat": {
+    "localized_name": "Electric Damage Enhancement (Large)",
+    "description": "Electric Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Electricity_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Electric Damage Enhancement Lv. 3",
+    "description": "Electric Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Electricity_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Electric Damage Enhancement Lv. 4",
+    "description": "Electric Attack Damage Increase 20.0%"
+  },
+  "ElementBoost_Fire_1_BossDefeat": {
+    "localized_name": "Fire Damage Enhancement (Small)",
+    "description": "Fire Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Fire_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Fire Damage Enhancement Lv. 1",
+    "description": "Fire Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Fire_1_PAL": {
+    "localized_name": "Pyromaniac",
+    "description": "Fire Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Fire_2_BossDefeat": {
+    "localized_name": "Fire Damage Enhancement (Medium)",
+    "description": "Fire Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Fire_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Fire Damage Enhancement Lv. 2",
+    "description": "Fire Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Fire_2_PAL": {
+    "localized_name": "Flame Emperor",
+    "description": "Fire Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Fire_3_BossDefeat": {
+    "localized_name": "Fire Damage Enhancement (Large)",
+    "description": "Fire Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Fire_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Fire Damage Enhancement Lv. 3",
+    "description": "Fire Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Fire_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Fire Damage Enhancement Lv. 4",
+    "description": "Fire Attack Damage Increase 20.0%"
+  },
+  "ElementBoost_Ice_1_BossDefeat": {
+    "localized_name": "Ice Damage Enhancement (Small)",
+    "description": "Ice Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Ice_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Ice Damage Enhancement Lv. 1",
+    "description": "Ice Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Ice_1_PAL": {
+    "localized_name": "Coldblooded",
+    "description": "Ice Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Ice_2_BossDefeat": {
+    "localized_name": "Ice Damage Enhancement (Medium)",
+    "description": "Ice Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Ice_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Ice Damage Enhancement Lv. 2",
+    "description": "Ice Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Ice_2_PAL": {
+    "localized_name": "Ice Emperor",
+    "description": "Ice Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Ice_3_BossDefeat": {
+    "localized_name": "Ice Damage Enhancement (Large)",
+    "description": "Ice Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Ice_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Ice Damage Enhancement Lv. 3",
+    "description": "Ice Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Ice_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Ice Damage Enhancement Lv. 4",
+    "description": "Ice Attack Damage Increase 20.0%"
+  },
+  "ElementBoost_Leaf_1_BossDefeat": {
+    "localized_name": "Grass Damage Enhancement (Small)",
+    "description": "Grass Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Leaf_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Grass Damage Enhancement Lv. 1",
+    "description": "Grass Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Leaf_1_PAL": {
+    "localized_name": "Fragrant Foliage",
+    "description": "Grass Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Leaf_2_BossDefeat": {
+    "localized_name": "Grass Damage Enhancement (Medium)",
+    "description": "Grass Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Leaf_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Grass Damage Enhancement Lv. 2",
+    "description": "Grass Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Leaf_2_PAL": {
+    "localized_name": "Spirit Emperor",
+    "description": "Grass Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Leaf_3_BossDefeat": {
+    "localized_name": "Grass Damage Enhancement (Large)",
+    "description": "Grass Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Leaf_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Grass Damage Enhancement Lv. 3",
+    "description": "Grass Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Leaf_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Grass Damage Enhancement Lv. 4",
+    "description": "Grass Attack Damage Increase 20.0%"
+  },
+  "ElementBoost_Normal_1_BossDefeat": {
+    "localized_name": "Neutral Damage Enhancement (Small)",
+    "description": "Neutral Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Normal_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Neutral Damage Enhancement Lv. 1",
+    "description": "Neutral Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Normal_1_PAL": {
+    "localized_name": "Spirit of Zen",
+    "description": "Neutral Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Normal_2_BossDefeat": {
+    "localized_name": "Neutral Damage Enhancement (Medium)",
+    "description": "Neutral Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Normal_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Neutral Damage Enhancement Lv. 2",
+    "description": "Neutral Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Normal_2_PAL": {
+    "localized_name": "Celestial Emperor",
+    "description": "Neutral Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Normal_3_BossDefeat": {
+    "localized_name": "Neutral Damage Enhancement (Large)",
+    "description": "Neutral Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Normal_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Neutral Damage Enhancement Lv. 3",
+    "description": "Neutral Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Normal_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Neutral Damage Enhancement Lv. 4",
+    "description": "Neutral Attack Damage Increase 20.0%"
+  },
+  "ElementBoost_Thunder_1_PAL": {
+    "localized_name": "Capacitor",
+    "description": "Electric Attack Damage Increase 10.0%"
+  },
+  "ElementBoost_Thunder_2_PAL": {
+    "localized_name": "Lord of Lightning",
+    "description": "Electric Attack Damage Increase 30.0%"
+  },
+  "ElementBoost_Water_1_BossDefeat": {
+    "localized_name": "Water Damage Enhancement (Small)",
+    "description": "Water Attack Damage Increase 1.0%"
+  },
+  "ElementBoost_Water_1_Otomo_Only_Equip": {
+    "localized_name": "Pal Water Damage Enhancement Lv. 1",
+    "description": "Water Attack Damage Increase 6.0%"
+  },
+  "ElementBoost_Water_2_BossDefeat": {
+    "localized_name": "Water Damage Enhancement (Medium)",
+    "description": "Water Attack Damage Increase 2.0%"
+  },
+  "ElementBoost_Water_2_Otomo_Only_Equip": {
+    "localized_name": "Pal Water Damage Enhancement Lv. 2",
+    "description": "Water Attack Damage Increase 12.0%"
+  },
+  "ElementBoost_Water_3_BossDefeat": {
+    "localized_name": "Water Damage Enhancement (Large)",
+    "description": "Water Attack Damage Increase 3.0%"
+  },
+  "ElementBoost_Water_3_Otomo_Only_Equip": {
+    "localized_name": "Pal Water Damage Enhancement Lv. 3",
+    "description": "Water Attack Damage Increase 18.0%"
+  },
+  "ElementBoost_Water_4_Otomo_Only_Equip": {
+    "localized_name": "Pal Water Damage Enhancement Lv. 4",
+    "description": "Water Attack Damage Increase 20.0%"
+  },
+  "ElementResist_Aqua_1": {
+    "localized_name": "Water Damage Reduction Lv. 1",
+    "description": "Water Damage Reduction 15.0%"
+  },
+  "ElementResist_Aqua_1_PAL": {
+    "localized_name": "Waterproof",
+    "description": "Water Damage Reduction 10.0%"
+  },
+  "ElementResist_Aqua_2": {
+    "localized_name": "Water Damage Reduction Lv. 2",
+    "description": "Water Damage Reduction 25.0%"
+  },
+  "ElementResist_Aqua_3": {
+    "localized_name": "Water Damage Reduction Lv. 3",
+    "description": "Water Damage Reduction 30.0%"
+  },
+  "ElementResist_Aqua_4": {
+    "localized_name": "Water Damage Reduction Lv. 4",
+    "description": "Water Damage Reduction 35.0%"
+  },
+  "ElementResist_Dark_1": {
+    "localized_name": "Dark Damage Reduction Lv. 1",
+    "description": "Dark Damage Reduction 15.0%"
+  },
+  "ElementResist_Dark_1_PAL": {
+    "localized_name": "Cheery",
+    "description": "Dark Damage Reduction 10.0%"
+  },
+  "ElementResist_Dark_2": {
+    "localized_name": "Dark Damage Reduction Lv. 2",
+    "description": "Dark Damage Reduction 25.0%"
+  },
+  "ElementResist_Dark_3": {
+    "localized_name": "Dark Damage Reduction Lv. 3",
+    "description": "Dark Damage Reduction 30.0%"
+  },
+  "ElementResist_Dark_4": {
+    "localized_name": "Dark Damage Reduction Lv. 4",
+    "description": "Dark Damage Reduction 35.0%"
+  },
+  "ElementResist_Dragon_1": {
+    "localized_name": "Dragon Damage Reduction Lv. 1",
+    "description": "Dragon Damage Reduction 15.0%"
+  },
+  "ElementResist_Dragon_1_PAL": {
+    "localized_name": "Dragonkiller",
+    "description": "Dragon Damage Reduction 10.0%"
+  },
+  "ElementResist_Dragon_2": {
+    "localized_name": "Dragon Damage Reduction Lv. 2",
+    "description": "Dragon Damage Reduction 25.0%"
+  },
+  "ElementResist_Dragon_3": {
+    "localized_name": "Dragon Damage Reduction Lv. 3",
+    "description": "Dragon Damage Reduction 30.0%"
+  },
+  "ElementResist_Dragon_4": {
+    "localized_name": "Dragon Damage Reduction Lv. 4",
+    "description": "Dragon Damage Reduction 35.0%"
+  },
+  "ElementResist_Earth_1": {
+    "localized_name": "Earth Damage Reduction Lv. 1",
+    "description": "Earth Damage Reduction 15.0%"
+  },
+  "ElementResist_Earth_1_PAL": {
+    "localized_name": "Earthquake Resistant",
+    "description": "Earth Damage Reduction 10.0%"
+  },
+  "ElementResist_Earth_2": {
+    "localized_name": "Earth Damage Reduction Lv. 2",
+    "description": "Earth Damage Reduction 25.0%"
+  },
+  "ElementResist_Earth_3": {
+    "localized_name": "Earth Damage Reduction Lv. 3",
+    "description": "Earth Damage Reduction 30.0%"
+  },
+  "ElementResist_Earth_4": {
+    "localized_name": "Ground Damage Reduction Lv. 4",
+    "description": "Earth Damage Reduction 35.0%"
+  },
+  "ElementResist_Fire_1": {
+    "localized_name": "Fire Damage Reduction Lv. 1",
+    "description": "Fire Damage Reduction 15.0%"
+  },
+  "ElementResist_Fire_1_PAL": {
+    "localized_name": "Suntan Lover",
+    "description": "Fire Damage Reduction 10.0%"
+  },
+  "ElementResist_Fire_2": {
+    "localized_name": "Fire Damage Reduction Lv. 2",
+    "description": "Fire Damage Reduction 25.0%"
+  },
+  "ElementResist_Fire_3": {
+    "localized_name": "Fire Damage Reduction Lv. 3",
+    "description": "Fire Damage Reduction 30.0%"
+  },
+  "ElementResist_Fire_4": {
+    "localized_name": "Fire Damage Reduction Lv. 4",
+    "description": "Fire Damage Reduction 35.0%"
+  },
+  "ElementResist_Ice_1": {
+    "localized_name": "Ice Damage Reduction Lv. 1",
+    "description": "Ice Damage Reduction 15.0%"
+  },
+  "ElementResist_Ice_1_PAL": {
+    "localized_name": "Heated Body",
+    "description": "Ice Damage Reduction 10.0%"
+  },
+  "ElementResist_Ice_2": {
+    "localized_name": "Ice Damage Reduction Lv. 2",
+    "description": "Ice Damage Reduction 25.0%"
+  },
+  "ElementResist_Ice_3": {
+    "localized_name": "Ice Damage Reduction Lv. 3",
+    "description": "Ice Damage Reduction 30.0%"
+  },
+  "ElementResist_Ice_4": {
+    "localized_name": "Ice Damage Reduction Lv. 4",
+    "description": "Ice Damage Reduction 35.0%"
+  },
+  "ElementResist_Leaf_1": {
+    "localized_name": "Grass Damage Reduction Lv. 1",
+    "description": "Grass Damage Reduction 15.0%"
+  },
+  "ElementResist_Leaf_1_PAL": {
+    "localized_name": "Botanical Barrier",
+    "description": "Grass Damage Reduction 10.0%"
+  },
+  "ElementResist_Leaf_2": {
+    "localized_name": "Grass Damage Reduction Lv. 2",
+    "description": "Grass Damage Reduction 25.0%"
+  },
+  "ElementResist_Leaf_3": {
+    "localized_name": "Grass Damage Reduction Lv. 3",
+    "description": "Grass Damage Reduction 30.0%"
+  },
+  "ElementResist_Leaf_4": {
+    "localized_name": "Grass Damage Reduction Lv. 4",
+    "description": "Grass Damage Reduction 35.0%"
+  },
+  "ElementResist_Normal_1": {
+    "localized_name": "Neutral Damage Reduction Lv. 1",
+    "description": "Neutral Damage Reduction 15.0%"
+  },
+  "ElementResist_Normal_1_PAL": {
+    "localized_name": "Abnormal",
+    "description": "Neutral Damage Reduction 10.0%"
+  },
+  "ElementResist_Normal_2": {
+    "localized_name": "Neutral Damage Reduction Lv. 2",
+    "description": "Neutral Damage Reduction 25.0%"
+  },
+  "ElementResist_Normal_3": {
+    "localized_name": "Neutral Damage Reduction Lv. 3",
+    "description": "Neutral Damage Reduction 30.0%"
+  },
+  "ElementResist_Normal_4": {
+    "localized_name": "Neutral Damage Reduction Lv. 4",
+    "description": "Neutral Damage Reduction 35.0%"
+  },
+  "ElementResist_Thunder_1": {
+    "localized_name": "Electric Damage Reduction Lv. 1",
+    "description": "Electric Damage Reduction 15.0%"
+  },
+  "ElementResist_Thunder_1_PAL": {
+    "localized_name": "Insulated Body",
+    "description": "Electric Damage Reduction 10.0%"
+  },
+  "ElementResist_Thunder_2": {
+    "localized_name": "Electric Damage Reduction Lv. 2",
+    "description": "Electric Damage Reduction 25.0%"
+  },
+  "ElementResist_Thunder_3": {
+    "localized_name": "Electric Damage Reduction Lv. 3",
+    "description": "Electric Damage Reduction 30.0%"
+  },
+  "ElementResist_Thunder_4": {
+    "localized_name": "Electric Damage Reduction Lv. 4",
+    "description": "Electric Damage Reduction 35.0%"
+  },
+  "EternalFlame": {
+    "localized_name": "Eternal Flame",
+    "description": "Fire Attack Damage Increase 30.0% Electric Attack Damage Increase 30.0%"
+  },
+  "ForestBoss": {
+    "localized_name": "Defender's Verdict",
+    "description": "Deal -999.0% damage to Pals. Damage dealt to humans +150.0%."
+  },
+  "FriendshipPoint_Increase_EquipSkill": {
+    "localized_name": "Party Pal Trust Boost",
+    "description": "Trust +50.0%"
+  },
+  "FullStomach_Down_1_BossDefeat": {
+    "localized_name": "FullStomach_Down_1_BossDefeat",
+    "description": "Hunger decreases <NumBlue_13>+10.0%</> slower."
+  },
+  "GYM_BlackGriffon_otomo": {
+    "localized_name": "Modified Organism",
+    "description": "SAN values do not decrease. While in party, the cost of surgery is -50%. (Does not stack) While at a base, for Pals assigned to a Breeding Farm: Egg Production Speed +50.0% (Does not stack)"
+  },
+  "GYM_BlueSkyDragon_otomo": {
+    "localized_name": "Flawless",
+    "description": "Immune to all status effects. All Elemental Damage Reduction 15.0% Movement Speed +20.0% Max Stamina +50.0%"
+  },
+  "GYM_ElecPanda_Otomo": {
+    "localized_name": "Get 'Em!",
+    "description": "While attacking with its Partner Skill, increase Attack and Defense by +50.0% While in party, enemies have a 10% chance of dropping Gold Coins when defeated. (Does not stack)"
+  },
+  "GYM_Horus_otomo": {
+    "localized_name": "Lord of the Sands",
+    "description": "While in party, increases the number of Successful Bounty Tokens dropped by +100.0%. (Does not stack) While fighting together, all criminal acts become legal."
+  },
+  "GYM_LilyQueen_otomo": {
+    "localized_name": "Loving Encouragement",
+    "description": "When Partner Skill is activated, increase the healed target's Attack for 30 seconds by +50.0%"
+  },
+  "GYM_MoonQueen_otomo": {
+    "localized_name": "Lunatic Bloom",
+    "description": "Player Movement Speed +15.0% at night. (Does not stack) Player melee damage +20.0% (Does not stack) Player melee attack speed +20.0% (Does not stack)"
+  },
+  "GYM_NAME_Desert": {
+    "localized_name": "PIDF Commander",
+    "description": "Attack +20.0% MoveSpeed +10.0%"
+  },
+  "GYM_NAME_Forest": {
+    "localized_name": "Free Pal Alliance Founder",
+    "description": "Attack +20.0% MoveSpeed +10.0%"
+  },
+  "GYM_NAME_Meadow": {
+    "localized_name": "Rayne Syndicate Boss",
+    "description": "Attack +20.0% Movement Speed +10.0%"
+  },
+  "GYM_NAME_Sakurajima": {
+    "localized_name": "Leader of the Moonflowers",
+    "description": "Attack +20.0% MoveSpeed +10.0%"
+  },
+  "GYM_NAME_Snow": {
+    "localized_name": "PAL Genetic Research Unit Commander",
+    "description": "Attack +20.0% MoveSpeed +10.0%"
+  },
+  "GYM_NAME_Viking": {
+    "localized_name": "Jarl of Feybreak",
+    "description": "Attack +20.0% MoveSpeed +10.0%"
+  },
+  "GYM_NAME_Volcano": {
+    "localized_name": "Brothers of the Eternal Pyre Soul Leader",
+    "description": "Attack +20.0% MoveSpeed +10.0%"
+  },
+  "GYM_ThunderDragonMan_otomo": {
+    "localized_name": "Prime Beat",
+    "description": "Immune to Burn damage. Every time the Player dances for 1 second, Increase Axel & Orserk's Attack and Defense by +1.0% This effect stacks up to 30 times. Once 10 seconds have passed after the last application, the stack decreases by 3 every second."
+  },
+  "GrassBoss": {
+    "localized_name": "Gimme That!",
+    "description": "While in party, increases the number of items dropped when an enemy is defeated by +30.0%. (Does not stack) While in party, enemies have a 10% chance of dropping Gold Coins when defeated. (Does not stack)"
+  },
+  "HP_ACC_up1": {
+    "localized_name": "Health Up Lv. 1",
+    "description": "Max Health +10.0%"
+  },
+  "HP_ACC_up2": {
+    "localized_name": "Health Up Lv. 2",
+    "description": "Max Health +15.0%"
+  },
+  "HP_ACC_up3": {
+    "localized_name": "Health Up Lv. 3",
+    "description": "Max Health +20.0%"
+  },
+  "HP_ACC_up4": {
+    "localized_name": "Health Up Lv. 4",
+    "description": "Max Health +25.0%"
+  },
+  "Invader": {
+    "localized_name": "Invader",
+    "description": "Dark Attack Damage Increase 30.0% Dragon Attack Damage Increase 30.0%"
+  },
+  "Invalid_ToxicGas_EquipSkill": {
+    "localized_name": "Toxic Gas Immunity",
+    "description": "InvalidToxicGas"
+  },
+  "JumpCount_Increase1": {
+    "localized_name": "Jump Count Increase +1",
+    "description": "Jump Count Increase +1"
+  },
+  "JumpCount_Increase2": {
+    "localized_name": "Jump Count Increase +2",
+    "description": "Jump Count Increase +2"
+  },
+  "JumpCount_Increase3": {
+    "localized_name": "Jump Count Increase +3",
+    "description": "Jump Count Increase +3"
+  },
+  "JumpPower_Increase": {
+    "localized_name": "Jump Power Boost",
+    "description": "Jump Power Boost"
+  },
+  "Legend": {
+    "localized_name": "Legend",
+    "description": "Attack +20.0% Defense +20.0% Movement Speed +20.0%"
+  },
+  "MaxInventoryWeight_up": {
+    "localized_name": "Max Carrying Capacity Lv. 1",
+    "description": "Carrying Capacity +50.0%"
+  },
+  "MaxInventoryWeight_up2": {
+    "localized_name": "Max Carrying Capacity Lv. 2",
+    "description": "Carrying Capacity +150.0%"
+  },
+  "MaxInventoryWeight_up3": {
+    "localized_name": "Max Carrying Capacity Lv. 3",
+    "description": "Carrying Capacity +200.0%"
+  },
+  "MaxInventoryWeight_up_Equip_1": {
+    "localized_name": "Max Carrying Capacity Lv. 1",
+    "description": "Carrying Capacity +50.0%"
+  },
+  "MaxInventoryWeight_up_Equip_2": {
+    "localized_name": "Max Carrying Capacity Lv. 2",
+    "description": "Carrying Capacity +100.0%"
+  },
+  "MaxInventoryWeight_up_Equip_3": {
+    "localized_name": "Max Carrying Capacity Lv. 3",
+    "description": "Carrying Capacity +200.0%"
+  },
+  "MaxInventoryWeight_up_Equip_4": {
+    "localized_name": "Max Carrying Capacity Lv. 4",
+    "description": "Carrying Capacity +300.0%"
+  },
+  "MiniNushi": {
+    "localized_name": "Whopper",
+    "description": "Water Attack Damage Increase 5.0% Ice Attack Damage Increase 5.0% Defense +5.0%"
+  },
+  "MoveSpeed_up_1": {
+    "localized_name": "Nimble",
+    "description": "Movement Speed +10.0%"
+  },
+  "MoveSpeed_up_2": {
+    "localized_name": "Runner",
+    "description": "Movement Speed +20.0%"
+  },
+  "MoveSpeed_up_3": {
+    "localized_name": "Swift",
+    "description": "Movement Speed +30.0%"
+  },
+  "MutationPal_Babysitter": {
+    "localized_name": "Babysitter",
+    "description": "While at a base, increases Pal Egg production speed by +30.0% and incubation speed by +30.0% for Pals assigned to a Breeding Farm."
+  },
+  "MutationPal_ExplosionResist": {
+    "localized_name": "Heavily Armored",
+    "description": "<Status_Up>Immune</> to Explosion Damage"
+  },
+  "MutationPal_Immortal": {
+    "localized_name": "Immortality",
+    "description": "Absorbs 5.0% of damage dealt and restores Health. Pal Auto Health Regeneration Rate +100.0% Attack +15.0%"
+  },
+  "MutationPal_Mutant": {
+    "localized_name": "Idiosyncratic",
+    "description": "Pal and Player Auto Health Regeneration Rate +50.0% Defense +25.0% Immune to Poison Damage Immune to Burn Damage"
+  },
+  "NightOwl": {
+    "localized_name": "Night Owl",
+    "description": "Tends to nap through the day, due to being nocturnal."
+  },
+  "Nocturnal": {
+    "localized_name": "Insomnia",
+    "description": "Does not sleep and continues to work even at night."
+  },
+  "NonKilling": {
+    "localized_name": "Mercy Hit",
+    "description": "Pacifist. Will not reduce the target's Health below 1."
+  },
+  "Noukin": {
+    "localized_name": "Musclehead",
+    "description": "Attack +30.0% Work Speed -50.0%"
+  },
+  "Nushi": {
+    "localized_name": "Lunker",
+    "description": "Water Attack Damage Increase 20.0% Ice Attack Damage Increase 20.0% Defense +20.0%"
+  },
+  "OctaviaArmorVampire": {
+    "localized_name": "Blood Is Fuel",
+    "description": "Absorbs 1.0% of damage dealt and restores Health."
+  },
+  "PAL_ALLAttack_down1": {
+    "localized_name": "Coward",
+    "description": "Attack -10.0%"
+  },
+  "PAL_ALLAttack_down2": {
+    "localized_name": "Pacifist",
+    "description": "Attack -20.0%"
+  },
+  "PAL_ALLAttack_up1": {
+    "localized_name": "Brave",
+    "description": "Attack +10.0%"
+  },
+  "PAL_ALLAttack_up2": {
+    "localized_name": "Ferocious",
+    "description": "Attack +20.0%"
+  },
+  "PAL_ALLAttack_up3": {
+    "localized_name": "Demon God",
+    "description": "Attack +30.0% Defense +5.0%"
+  },
+  "PAL_CorporateSlave": {
+    "localized_name": "Work Slave",
+    "description": "Work Speed +30.0% Attack -30.0%"
+  },
+  "PAL_FullStomach_Down_1": {
+    "localized_name": "Dainty Eater",
+    "description": "Hunger decreases <NumBlue_13>+10.0%</> slower."
+  },
+  "PAL_FullStomach_Down_2": {
+    "localized_name": "Diet Lover",
+    "description": "Hunger decreases <NumBlue_13>+15.0%</> slower."
+  },
+  "PAL_FullStomach_Down_3": {
+    "localized_name": "Mastery of Fasting",
+    "description": "Hunger decreases <NumBlue_13>+20.0%</> slower."
+  },
+  "PAL_FullStomach_Up_1": {
+    "localized_name": "Glutton",
+    "description": "Hunger decreases <NumRed_13>+10.0%</> faster."
+  },
+  "PAL_FullStomach_Up_2": {
+    "localized_name": "Bottomless Stomach",
+    "description": "Hunger decreases <NumRed_13>+15.0%</> faster."
+  },
+  "PAL_Sanity_Down_1": {
+    "localized_name": "Positive Thinker",
+    "description": "SAN drops <NumBlue_13>+10.0%</> slower."
+  },
+  "PAL_Sanity_Down_2": {
+    "localized_name": "Workaholic",
+    "description": "SAN drops <NumBlue_13>+15.0%</> slower."
+  },
+  "PAL_Sanity_Down_3": {
+    "localized_name": "Heart of the Immovable King",
+    "description": "SAN drops <NumBlue_13>+20.0%</> slower."
+  },
+  "PAL_Sanity_Up_1": {
+    "localized_name": "Unstable",
+    "description": "SAN drops <NumRed_13>+10.0%</> faster."
+  },
+  "PAL_Sanity_Up_2": {
+    "localized_name": "Destructive",
+    "description": "SAN drops <NumRed_13>+15.0%</> faster."
+  },
+  "PAL_SpiritualInst": {
+    "localized_name": "Mentally unstable",
+    "description": "Work Speed -10.0% Defense -10.0%"
+  },
+  "PAL_conceited": {
+    "localized_name": "Conceited",
+    "description": "Work Speed +10.0% Defense -10.0%"
+  },
+  "PAL_masochist": {
+    "localized_name": "Masochist",
+    "description": "Defense +15.0% Attack -15.0%"
+  },
+  "PAL_oraora": {
+    "localized_name": "Aggressive",
+    "description": "Attack +10.0% Defense -10.0%"
+  },
+  "PAL_rude": {
+    "localized_name": "Hooligan",
+    "description": "Attack +15.0% Work Speed -10.0%"
+  },
+  "PAL_sadist": {
+    "localized_name": "Sadist",
+    "description": "Attack +15.0% Defense -15.0%"
+  },
+  "PalExp_Increase_1_Otomo_Only_Equip": {
+    "localized_name": "Pal EXP Up Lv. 1",
+    "description": "PalExp_Increase +30.0%"
+  },
+  "PalExp_Increase_2_Otomo_Only_Equip": {
+    "localized_name": "Pal EXP Up Lv. 2",
+    "description": "PalExp_Increase +40.0%"
+  },
+  "PalExp_Increase_3_Otomo_Only_Equip": {
+    "localized_name": "Pal EXP Up Lv. 3",
+    "description": "PalExp_Increase +50.0%"
+  },
+  "PlayerSP_DecreaseRate_Passive": {
+    "localized_name": "Wellness Watcher",
+    "description": "Player Stamina Consumption Reduction +5.0%"
+  },
+  "Rare": {
+    "localized_name": "Lucky",
+    "description": "Attack +15.0% Defense +15.0% Work Speed +20.0%"
+  },
+  "ReloadSpeedUp_Passive": {
+    "localized_name": "Reload Master",
+    "description": "Player Reload Speed +4.0%"
+  },
+  "RideJumpCount_Increase1": {
+    "localized_name": "Lightfooted",
+    "description": "Mounted Jump Count +1"
+  },
+  "RideJumpCount_Increase2": {
+    "localized_name": "Sky Strider",
+    "description": "Mounted Jump Count +2"
+  },
+  "SakurajimaBoss": {
+    "localized_name": "Moonflower Blade",
+    "description": "Player Movement Speed +15.0% at night. (Does not stack) While fighting together, Player melee attacks do not consume Stamina, and are always critical hits."
+  },
+  "SalePrice_Down_1": {
+    "localized_name": "Shabby",
+    "description": "Merchant price penalty -10.0%"
+  },
+  "SalePrice_Up_1": {
+    "localized_name": "Noble",
+    "description": "Merchant price bonus +5.0%"
+  },
+  "SalePrice_Up_2": {
+    "localized_name": "Fine Furs",
+    "description": "Merchant price bonus +3.0%"
+  },
+  "Salvation": {
+    "localized_name": "Savior",
+    "description": "Neutral Attack Damage Increase 30.0% Grass Attack Damage Increase 30.0%"
+  },
+  "SelfDeathAddItemDrop_up_1": {
+    "localized_name": "Sharing is Caring",
+    "description": "Drop Items obtained from this Pal +15.0%"
+  },
+  "SelfDeathAddItemDrop_up_2": {
+    "localized_name": "Service-Minded",
+    "description": "Drop Items obtained from this Pal +50.0%"
+  },
+  "SelfDeathAddItemDrop_up_3": {
+    "localized_name": "Lavish Hospitality",
+    "description": "Drop Items obtained from this Pal +100.0%"
+  },
+  "SnowBoss": {
+    "localized_name": "DNA Modification",
+    "description": "SAN values do not decrease. While at a base, increases research speed by +30.0%. (Does not stack) While at a base, increases the odds of mutations by +2.0%. (Does not stack)"
+  },
+  "SnowTigerBeastman_otomo": {
+    "localized_name": "Conviction",
+    "description": "Immune to Flinch. Immune to Knockback. Bjorn & Bastigor get +30.0% to Attack and Defense for 15 seconds when Partner Skill is used to attack. (Does not stack)"
+  },
+  "SorajimaBoss": {
+    "localized_name": "Still Waters",
+    "description": "Immune to all status effects. Auto Health Recovery Speed +500.0% Damage increases with higher Health. (Max +50.0%)"
+  },
+  "SphereModule_Curve": {
+    "localized_name": "Sphere Curve +1",
+    "description": null
+  },
+  "SphereModule_Curve2": {
+    "localized_name": "Sphere Slider",
+    "description": null
+  },
+  "SphereModule_Heavy": {
+    "localized_name": "Sphere Weight +1",
+    "description": null
+  },
+  "SphereModule_Homing": {
+    "localized_name": "Sphere Homing",
+    "description": null
+  },
+  "SphereModule_Sniper": {
+    "localized_name": "Sphere Range +1",
+    "description": null
+  },
+  "SphereModule_Sniper2": {
+    "localized_name": "Sphere Range +2",
+    "description": null
+  },
+  "Stamina_Down_1": {
+    "localized_name": "Sickly",
+    "description": "Max Stamina -25.0% *This effect is only valid for rideable Pals."
+  },
+  "Stamina_Up_1": {
+    "localized_name": "Infinite Stamina",
+    "description": "Max Stamina +50.0% *This effect is only valid for rideable Pals."
+  },
+  "Stamina_Up_2": {
+    "localized_name": "Fit as a Fiddle",
+    "description": "Max Stamina +25.0% *This effect is only valid for rideable Pals."
+  },
+  "Stamina_Up_3": {
+    "localized_name": "Eternal Engine",
+    "description": "Max Stamina +75.0% *This effect is only valid for rideable Pals."
+  },
+  "StonDrop_Boost_1": {
+    "localized_name": "Mining Yield Up Lv. 1",
+    "description": "Slightly increases the drop amount of Stone and Ore."
+  },
+  "StonDrop_Boost_2": {
+    "localized_name": "Mining Yield Up Lv. 2",
+    "description": "Increases the drop amount of Stone and Ore."
+  },
+  "StonDrop_Boost_3": {
+    "localized_name": "Mining Yield Up Lv. 3",
+    "description": "Greatly increases the drop amount of Stone and Ore."
+  },
+  "StonDrop_Boost_4": {
+    "localized_name": "Mining Yield Up Lv. 4",
+    "description": "Significantly increases the drop amount of Stone and Ore."
+  },
+  "StonDrop_Boost_5": {
+    "localized_name": "Mining Yield Up Lv. 5",
+    "description": "Massively increases the drop amount of Stone and Ore."
+  },
+  "StonWoodDrop_Boost": {
+    "localized_name": "Logging/Mining Yield Up",
+    "description": "Significantly increases the drop amount of Wood, Stone, and Ore."
+  },
+  "SwimSpeed_up_1": {
+    "localized_name": "Sleek Stroke",
+    "description": "Movement Speed on water +30.0%"
+  },
+  "SwimSpeed_up_2": {
+    "localized_name": "Ace Swimmer",
+    "description": "Movement Speed on water +40.0%"
+  },
+  "SwimSpeed_up_3": {
+    "localized_name": "King of the Waves",
+    "description": "Movement Speed on water +50.0%"
+  },
+  "TemperatureResist_Cold1": {
+    "localized_name": "Cold Resistance Lv. 1",
+    "description": "TemperatureResist_Cold +1.0"
+  },
+  "TemperatureResist_Cold2": {
+    "localized_name": "Cold Resistance Lv. 2",
+    "description": "TemperatureResist_Cold +2.0"
+  },
+  "TemperatureResist_Cold3": {
+    "localized_name": "Cold Resistance Lv. 3",
+    "description": "TemperatureResist_Cold +3.0"
+  },
+  "TemperatureResist_Heat1": {
+    "localized_name": "Heat Resistance Lv. 1",
+    "description": "TemperatureResist_Heat +1.0"
+  },
+  "TemperatureResist_Heat1Cold1": {
+    "localized_name": "Heat Resistance Lv. 1 / Cold Resistance Lv. 1",
+    "description": "TemperatureResist_Cold +1.0 TemperatureResist_Heat +1.0"
+  },
+  "TemperatureResist_Heat2": {
+    "localized_name": "Heat Resistance Lv. 2",
+    "description": "TemperatureResist_Heat +2.0"
+  },
+  "TemperatureResist_Heat2Cold2": {
+    "localized_name": "Heat Resistance Lv. 2 / Cold Resistance Lv. 2",
+    "description": "TemperatureResist_Cold +2.0 TemperatureResist_Heat +2.0"
+  },
+  "TemperatureResist_Heat3": {
+    "localized_name": "Heat Resistance Lv. 3",
+    "description": "TemperatureResist_Heat +3.0"
+  },
+  "TemperatureResist_Heat3Cold3": {
+    "localized_name": "Heat Resistance Lv. 3 / Cold Resistance Lv. 3",
+    "description": "TemperatureResist_Cold +3.0 TemperatureResist_Heat +3.0"
+  },
+  "Test_PalEgg_HatchingSpeed_Up": {
+    "localized_name": "Philanthropist",
+    "description": "When assigned to a Breeding Farm, breeding speed is increased by 100.0%."
+  },
+  "TrainerATK_UP_1": {
+    "localized_name": "Vanguard",
+    "description": "Player Attack Increase 10.0%"
+  },
+  "TrainerDEF_UP_1": {
+    "localized_name": "Stronghold Strategist",
+    "description": "Player Defense Increase 10.0%"
+  },
+  "TrainerLogging_up1": {
+    "localized_name": "Logging Foreman",
+    "description": "Player Logging Efficiency Increase 25.0%"
+  },
+  "TrainerMining_up1": {
+    "localized_name": "Mine Foreman",
+    "description": "Player Mining Efficiency Increase 25.0%"
+  },
+  "TrainerWorkSpeed_UP_1": {
+    "localized_name": "Motivational Leader",
+    "description": "Player Work Speed Increase 25.0%"
+  },
+  "Vampire": {
+    "localized_name": "Vampiric",
+    "description": "Absorbs 5.0% of damage dealt and restores Health. Does not sleep at night and continues to work."
+  },
+  "VikingBoss": {
+    "localized_name": "Tenacity",
+    "description": "Immune to Flinch. Immune to Knockback. Survives lethal damage with 1 Health and becomes invincible with +100.0% Attack for 10 seconds. When effect ends, becomes incapacitated."
+  },
+  "Witch": {
+    "localized_name": "Siren of the Void",
+    "description": "Dark Attack Damage Increase 30.0% Ice Attack Damage Increase 30.0%"
+  },
+  "WoodDrop_Boost_1": {
+    "localized_name": "Logging Yield Up Lv. 1",
+    "description": "Slightly increases the drop amount of Wood."
+  },
+  "WoodDrop_Boost_2": {
+    "localized_name": "Logging Yield Up Lv. 2",
+    "description": "Increases the drop amount of Wood."
+  },
+  "WoodDrop_Boost_3": {
+    "localized_name": "Logging Yield Up Lv. 3",
+    "description": "Greatly increases the drop amount of Wood."
+  },
+  "WoodDrop_Boost_4": {
+    "localized_name": "Logging Yield Up Lv. 4",
+    "description": "Significantly increases the drop amount of Wood."
+  },
+  "WoodDrop_Boost_5": {
+    "localized_name": "Logging Yield Up Lv. 5",
+    "description": "Massively increases the drop amount of Wood."
+  },
+  "WorkSpeed_ACC_up1": {
+    "localized_name": "Speedy Worker Lv. 1",
+    "description": "Work Speed +10.0%"
+  },
+  "WorkSpeed_ACC_up2": {
+    "localized_name": "Speedy Worker Lv. 2",
+    "description": "Work Speed +15.0%"
+  },
+  "WorkSpeed_ACC_up3": {
+    "localized_name": "Speedy Worker Lv. 3",
+    "description": "Work Speed +20.0%"
+  },
+  "WorkSpeed_ACC_up4": {
+    "localized_name": "Speedy Worker Lv. 4",
+    "description": "Work Speed +25.0%"
+  },
+  "WorkSuitabilityAddRank_MonsterFarm_1": {
+    "localized_name": "Farmhand",
+    "description": "Farming's Work Suitability<NumBlue_13> +1</>"
+  },
+  "WorkSuitabilityAddRank_MonsterFarm_2": {
+    "localized_name": "Ranch Master",
+    "description": "Farming's Work Suitability<NumBlue_13> +2</>"
+  },
+  "WorldTreeDragon": {
+    "localized_name": "Homeostasis",
+    "description": "Pal Auto Health Regeneration Rate +1000.0% While mounted, nullifies damage the Player takes from enemy attacks (excluding K.O. effects). World Tree resources will not vanish when approached."
+  },
+  "WorldTree_ATK": {
+    "localized_name": "Twin-Edged Holy Blade",
+    "description": "Attack +50.0% Defense -30.0% World Tree resources will not vanish when approached."
+  },
+  "WorldTree_ATK_DEF": {
+    "localized_name": "God of Destruction",
+    "description": "Attack +40.0% Defense +20.0% Max Health -50.0% World Tree resources will not vanish when approached."
+  },
+  "WorldTree_CraftSpeed": {
+    "localized_name": "Demon’s Hand",
+    "description": "Work Speed +90.0% SAN drops +15.0% faster. World Tree resources will not vanish when approached."
+  },
+  "WorldTree_DEF": {
+    "localized_name": "Sanctified Meat Shield",
+    "description": "Defense +50.0% Attack -30.0% World Tree resources will not vanish when approached."
+  },
+  "WorldTree_FullStomach": {
+    "localized_name": "World Tree's Bounty",
+    "description": "Hunger decreases +50.0% slower. Max Health -20.0% World Tree resources will not vanish when approached."
+  },
+  "WorldTree_MoveSpeed": {
+    "localized_name": "Dimensional Leap",
+    "description": "Movement Speed +50.0% Hunger decreases +15.0% faster. World Tree resources will not vanish when approached."
+  },
+  "WorldTree_Sanity": {
+    "localized_name": "Hermit Sage",
+    "description": "SAN drops +50.0% slower. Work Speed -20.0% World Tree resources will not vanish when approached."
+  },
+  "YakushimaDagameBoost_Magic_Equip": {
+    "localized_name": "Hallowed Power: Magic",
+    "description": "DamageUpIfEquipped_YakushimaMagicWeapon +20.0%"
+  },
+  "YakushimaDagameBoost_Melee_Equip": {
+    "localized_name": "Hallowed Power: Close Range",
+    "description": "DamageUpIfEquipped_YakushimaMeleeWeapon +20.0%"
+  },
+  "YakushimaDagameBoost_Ranged_Equip": {
+    "localized_name": "Hallowed Power: Ranged",
+    "description": "DamageUpIfEquipped_YakushimaRangedWeapon +20.0%"
+  },
+  "YakushimaDagameBoost_Summon_Equip": {
+    "localized_name": "Hallowed Power: Summon",
+    "description": "DamageUpIfEquipped_YakushimaSummonWeapon +20.0%"
+  },
+  "YakushimaProtection_Equip": {
+    "localized_name": "Hallowed Guard",
+    "description": "ForYakushimaDefenceRate +30.0%"
+  },
+  "defense_ACC_up1": {
+    "localized_name": "Defense Up Lv. 1",
+    "description": "Defense +10.0%"
+  },
+  "defense_ACC_up2": {
+    "localized_name": "Defense Up Lv. 2",
+    "description": "Defense +15.0%"
+  },
+  "defense_ACC_up3": {
+    "localized_name": "Defense Up Lv. 3",
+    "description": "Defense +20.0%"
+  },
+  "defense_ACC_up4": {
+    "localized_name": "Defense Up Lv. 4",
+    "description": "Defense +25.0%"
+  }
+}

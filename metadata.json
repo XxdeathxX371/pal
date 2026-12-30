@@ -1,0 +1,6 @@
+{
+  "name": "PalForge",
+  "description": "Save editor, interactive world map, wiki, and breeding calculator for Palworld.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

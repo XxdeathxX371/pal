@@ -1,0 +1,2931 @@
+{
+  "totalAudited": 841,
+  "exact": 711,
+  "baseFallback": 115,
+  "fallback": 15,
+  "brokenFiles": [],
+  "medallionHits": [],
+  "elementVariantLeaks": [],
+  "palDuplicateHashes": {
+    "bd8c76ea106f": [
+      "AmaterasuWolf_Dark_Quest_Enemy",
+      "AmaterasuWolf_Dark_Quest_Friend"
+    ],
+    "6a4e76672526": [
+      "RAID_NightLady_Dark",
+      "RAID_NightLady_Dark_2"
+    ]
+  },
+  "totalChanged": 472,
+  "changedSample": [
+    {
+      "id": "Ambassador01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/ambassador01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Arena_DarkTrader",
+      "before": "/assets/npcs/boss_npc_darktrader.png",
+      "after": "/assets/npcs/male_darktrader01.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Female_Presenter",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_presenter01.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Female_Soldier02",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier02.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Female_Soldier03",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier03.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Female_Soldier04",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier04.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_FireCult_FlameThrower",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_flamethrower.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Hunter_Fat_GatlingGun",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/hunter_fat_gatlinggun.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Male_DarkTrader02",
+      "before": "/assets/npcs/boss_npc_darktrader.png",
+      "after": "/assets/npcs/male_darktrader02.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Male_Police_old",
+      "before": "/assets/npcs/boss_npc_police_old.png",
+      "after": "/assets/npcs/male_police_old.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Male_Soldier02",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier02.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Male_Soldier02_Invader",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier02.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Male_Soldier03",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier03.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Male_Soldier04",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier04.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Ninja",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/male_ninja01.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_NinjaElite",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/male_ninjaelite01.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_PalPassive_Doctor",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/palpassive_doctor.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Reward_Paldex",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldex.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Scientist_LaserRifle",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/male_scientist01_laserrifle.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Soldier",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_soldier01.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_Viking",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Arena_VikingElite",
+      "before": "/assets/npcs/boss_npc_vikingelite.png",
+      "after": "/assets/npcs/viking_elite.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "BOSS_Believer_CrossBow",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/boss_believer_crossbow.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Believer_Fat_GiantClub",
+      "before": "/assets/npcs/boss_npc_believer_fat.png",
+      "after": "/assets/npcs/boss_believer_fat_giantclub.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_DarkTrader",
+      "before": "/assets/npcs/boss_npc_darktrader.png",
+      "after": "/assets/npcs/boss_darktrader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Female_DesertPeople",
+      "before": "/assets/npcs/boss_npc_female_desertpeople.png",
+      "after": "/assets/npcs/boss_female_desertpeople.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Female_People",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_female_people.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Female_People02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_female_people02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Female_People03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_female_people03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Female_Soldier",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/boss_female_soldier.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Female_Soldier02",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/boss_female_soldier02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Female_Soldier03",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/boss_female_soldier03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Female_Soldier04",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/boss_female_soldier04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_FireCult_FlameThrower",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/boss_firecult_flamethrower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Hunter_Fat_GatlingGun",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/boss_hunter_fat_gatlinggun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Hunter_Fat_GatlingGun_Quest_StrongOldMan",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/boss_hunter_fat_gatlinggun_quest_strongoldman.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Hunter_Rifle",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/boss_hunter_rifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_KingWhale_Otomo",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/kingwhale.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "BOSS_Male_DesertPeople",
+      "before": "/assets/npcs/boss_npc_male_desertpeople.png",
+      "after": "/assets/npcs/boss_male_desertpeople.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_NinjaElite",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/boss_male_ninjaelite.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_People",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_male_people.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_People02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_male_people02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_People03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_male_people03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_People2",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_male_people2.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_Soldier",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/boss_male_soldier.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_Soldier02",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/boss_male_soldier02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_Soldier03",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/boss_male_soldier03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_Soldier04",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/boss_male_soldier04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_Trader01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_male_trader01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_Trader02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_male_trader02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Male_Trader03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/boss_male_trader03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Ninja",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/boss_ninja.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Police_Rifle",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/boss_police_rifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Police_old",
+      "before": "/assets/npcs/boss_npc_police_old.png",
+      "after": "/assets/npcs/boss_police_old.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Scientist_LaserRifle",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/boss_scientist_laserrifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_Viking",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/boss_viking.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_VikingElite",
+      "before": "/assets/npcs/boss_npc_vikingelite.png",
+      "after": "/assets/npcs/boss_vikingelite.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BOSS_WorldTreeDragon_otomo",
+      "before": "/assets/npcs/gym_worldtreedragon.webp",
+      "after": "/assets/pals/worldtreedragon.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Baphomet_Dark_Oilrig",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/baphomet_dark.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Believer_Bat",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/believer_bat.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_Bat_Camp02",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/believer_bat_camp02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_Bat_Invader",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/believer_bat_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_CrossBow",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/believer_crossbow.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_CrossBow_Camp02",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/believer_crossbow_camp02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_CrossBow_Invader",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/believer_crossbow_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_CrossBow_Tower",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/believer_crossbow_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_Fat_Cane",
+      "before": "/assets/npcs/boss_npc_believer_fat.png",
+      "after": "/assets/npcs/believer_fat_cane.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_Fat_Cane_Quest",
+      "before": "/assets/npcs/boss_npc_believer_fat.png",
+      "after": "/assets/npcs/believer_fat_cane.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Believer_Fat_Cane_Tower",
+      "before": "/assets/npcs/boss_npc_believer_fat.png",
+      "after": "/assets/npcs/believer_fat_cane.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Believer_Fat_GatlingGun",
+      "before": "/assets/npcs/boss_npc_believer_fat.png",
+      "after": "/assets/npcs/believer_fat_gatlinggun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_Fat_Prisoner",
+      "before": "/assets/npcs/boss_npc_believer_fat.png",
+      "after": "/assets/npcs/believer_fat_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Believer_Prisoner",
+      "before": "/assets/npcs/boss_npc_believer.png",
+      "after": "/assets/npcs/believer_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Blacksmith01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/blacksmith01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "BountyTrader",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/bountytrader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "CaravanLeader01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/caravanleader01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "CaravanLeader02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/caravanleader02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "CaravanLeader03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/caravanleader03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "CaravanLeader04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/caravanleader04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "ChickenPal_Gold",
+      "before": "/assets/pals/chickenpal.webp",
+      "after": "/assets/pals/chickenpal_gold.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "DarkAlien_Oilrig",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/darkalien.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "DeathPenalty_guide",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/deathpenalty_guide.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "DesertBoss",
+      "before": "/assets/items/t_human_desertboss_icon_normal.webp",
+      "after": "/assets/npcs/desertboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Doctor",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/doctor.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "ElectricBoss",
+      "before": "/assets/items/t_human_electricboss_icon_normal.webp",
+      "after": "/assets/npcs/electricboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_A_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_a_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_A_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_a_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_B_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_b_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_B_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_b_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_C_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_c_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_C_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_c_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_D_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_d_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_D_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_d_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_E_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_e_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_E_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_e_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_F_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_f_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_F_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_f_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_G_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_g_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_G_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_g_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_H_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_h_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_H_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_h_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_I_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_i_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Emote_location_I_02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/emote_location_i_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Epicure01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/epicure01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Escort_PalTamer01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/escort_paltamer01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Escort_Warrior01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/escort_warrior01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_DTairikuPeople01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_dtairikupeople01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_DesertPeople02",
+      "before": "/assets/npcs/boss_npc_female_desertpeople.png",
+      "after": "/assets/npcs/female_desertpeople02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Farmer01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_farmer01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Farmer01_v02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_farmer01_v02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Farmer01_v03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_farmer01_v03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Farmer01_v04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_farmer01_v04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Farmer01_v05",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_farmer01_v05.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Kunoichi01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_kunoichi01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Nomad01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_nomad01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Nomad01_v02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_nomad01_v02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Nomad01_v03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_nomad01_v03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Nomad01_v04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_nomad01_v04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Nomad01_v05",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_nomad01_v05.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_People02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_people02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_People03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_people03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Presenter01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_presenter01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Ranger01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_ranger01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Ranger01_v02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_ranger01_v02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Ranger01_v03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_ranger01_v03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Ranger01_v04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_ranger01_v04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Ranger01_v05",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_ranger01_v05.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SakurajimaPeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_sakurajimapeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SnowPeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_snowpeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Soldier01",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Soldier02",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Soldier03",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Soldier03_Invader",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier03_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Soldier04",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_Soldier04_Invader",
+      "before": "/assets/npcs/boss_npc_female_soldier.png",
+      "after": "/assets/npcs/female_soldier04_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SorajimaPeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_sorajimapeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SurveyGirl01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_surveygirl01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SurveyGirl02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_surveygirl02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SurveyGirl03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_surveygirl03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SurveyGirl04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_surveygirl04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SurveyWoman01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_surveywoman01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_SurveyWoman02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_surveywoman02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_TenrakuPeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_tenrakupeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Female_WorldTreePeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/female_worldtreepeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_FlameThrower",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_flamethrower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_FlameThrower_Invader",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_flamethrower_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_FlameThrower_Relax",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_flamethrower_relax.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_GrenadeLauncher",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_grenadelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_MissileLauncher",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_missilelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_Prisoner",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_Rifle",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_rifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_Rifle_Invader",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_rifle_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_Rifle_Relax",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_rifle_relax.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "FireCult_RocketLauncher",
+      "before": "/assets/npcs/boss_npc_firecult.png",
+      "after": "/assets/npcs/firecult_rocketlauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "ForestBoss",
+      "before": "/assets/items/t_human_forestboss_icon_normal.webp",
+      "after": "/assets/npcs/forestboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "ForestBoss_Quest_Ally",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/forestboss.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_BlackGriffon_2",
+      "before": "/assets/pals/blackgriffon.webp",
+      "after": "/assets/pals/gym_blackgriffon_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_BlackGriffon_otomo",
+      "before": "/assets/pals/blackgriffon.webp",
+      "after": "/assets/pals/gym_blackgriffon_otomo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GYM_BlueSkyDragon_2",
+      "before": "/assets/pals/blueskydragon.webp",
+      "after": "/assets/pals/gym_blueskydragon_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_BlueSkyDragon_otomo",
+      "before": "/assets/pals/blueskydragon.webp",
+      "after": "/assets/pals/gym_blueskydragon_otomo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GYM_ElecPanda_2",
+      "before": "/assets/pals/elecpanda.webp",
+      "after": "/assets/pals/gym_elecpanda_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_ElecPanda_Otomo",
+      "before": "/assets/items/t_human_gym_elecpanda_otomo_icon_normal.webp",
+      "after": "/assets/pals/gym_elecpanda_otomo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GYM_Horus_2",
+      "before": "/assets/pals/horus.webp",
+      "after": "/assets/pals/gym_horus_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_Horus_otomo",
+      "before": "/assets/pals/horus.webp",
+      "after": "/assets/pals/gym_horus_otomo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GYM_Horus_otomo_Quest_DesertBoss",
+      "before": "/assets/pals/horus.webp",
+      "after": "/assets/pals/gym_horus_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_LilyQueen_2",
+      "before": "/assets/items/t_lilyqueen_icon_normal.webp",
+      "after": "/assets/pals/gym_lilyqueen_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_LilyQueen_otomo",
+      "before": "/assets/items/t_human_gym_lilyqueen_otomo_icon_normal.webp",
+      "after": "/assets/pals/gym_lilyqueen_otomo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GYM_MoonQueen_2",
+      "before": "/assets/items/t_moonqueen_icon_normal.webp",
+      "after": "/assets/pals/gym_moonqueen_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_MoonQueen_otomo",
+      "before": "/assets/items/t_human_gym_moonqueen_otomo_icon_normal.webp",
+      "after": "/assets/pals/gym_moonqueen_otomo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GYM_SnowTigerBeastman_2",
+      "before": "/assets/items/t_snowtigerbeastman_icon_normal.webp",
+      "after": "/assets/pals/gym_snowtigerbeastman_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_SnowTigerBeastman_otomo",
+      "before": "/assets/items/t_human_gym_snowtigerbeastman_otomo_icon_normal.webp",
+      "after": "/assets/pals/gym_snowtigerbeastman_otomo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GYM_ThunderDragonMan_2",
+      "before": "/assets/items/t_thunderdragonman_icon_normal.webp",
+      "after": "/assets/pals/gym_thunderdragonman_otomo.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_ThunderDragonMan_otomo",
+      "before": "/assets/items/t_human_gym_thunderdragonman_otomo_icon_normal.webp",
+      "after": "/assets/pals/gym_thunderdragonman_otomo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GYM_WorldTreeDragon_2",
+      "before": "/assets/npcs/gym_worldtreedragon.webp",
+      "after": "/assets/items/t_gym_worldtreedragon_icon_normal.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GYM_WorldTreeDragon_3",
+      "before": "/assets/npcs/gym_worldtreedragon.webp",
+      "after": "/assets/items/t_gym_worldtreedragon_icon_normal.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "GoodwillAmbassador",
+      "before": "/assets/items/t_goodwillambassador_icon_normal.webp",
+      "after": "/assets/npcs/goodwillambassador.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "GrassBoss",
+      "before": "/assets/items/t_human_grassboss_icon_normal.webp",
+      "after": "/assets/npcs/grassboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Guard_Rifle",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/guard_rifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Guard_Shotgun",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/guard_shotgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Help01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/help01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Help02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/help02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Help03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/help03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Help04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/help04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Bat",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_bat.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Bat_Invader",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_bat_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_BowGun",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_bowgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_BowGun_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_bowgun_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Fat_GatlingGun",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/hunter_fat_gatlinggun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Fat_GatlingGun_Invader",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/hunter_fat_gatlinggun_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Fat_GatlingGun_LargeOilrig",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/hunter_fat_gatlinggun_largeoilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Fat_GatlingGun_MiniOilrig",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/hunter_fat_gatlinggun_minioilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Fat_GatlingGun_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/hunter_fat_gatlinggun_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Fat_GatlingGun_Tower",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/hunter_fat_gatlinggun_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Fat_Prisoner",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/hunter_fat_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_FlameThrower",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_flamethrower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_FlameThrower_Invader",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_flamethrower_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_FlameThrower_LargeOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_flamethrower_largeoilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_FlameThrower_MiiniOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_flamethrower_miinioilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_FlameThrower_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_flamethrower_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Grenade",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_grenade.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_GrenadeLauncher",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_grenadelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_GrenadeLauncher_LargeOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_grenadelauncher_largeoilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_GrenadeLauncher_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_grenadelauncher_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Grenade_Invader",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_grenade_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Grenade_LargeOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_grenade_largeoilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Grenade_MiniOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_grenade_minioilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Grenade_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_grenade_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Handgun",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_handgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Handgun_Invader",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_handgun_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Handgun_MiniOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_handgun_minioilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Handgun_Quest_StrongOldMan",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_handgun_quest_strongoldman.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Katana",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_katana.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Katana_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_katana_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_LaserRifle",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_laserrifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_LaserRifle_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_laserrifle_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_MissileLauncher",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_missilelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_MissileLauncher_LargeOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_missilelauncher_largeoilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_MissileLauncher_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_missilelauncher_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Prisoner",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Rifle",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Rifle_Invader",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rifle_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Rifle_LargeOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rifle_largeoilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Rifle_MiniOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rifle_minioilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Rifle_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rifle_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Rifle_Tower",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rifle.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Hunter_RocketLauncher",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rocketlauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_RocketLauncher_Invader",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rocketlauncher_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_RocketLauncher_LargeOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rocketlauncher_largeoilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_RocketLauncher_MiniOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rocketlauncher_minioilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_RocketLauncher_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rocketlauncher_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_RocketLauncher_Oilrig_LD",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rocketlauncher_oilrig_ld.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_RocketLauncher_Quest_StrongOldMan",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_rocketlauncher_quest_strongoldman.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Shotgun",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_shotgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Shotgun_Invader",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_shotgun_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Shotgun_LargeOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_shotgun_largeoilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Shotgun_MiniOilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_shotgun_minioilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Shotgun_Oilrig",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_shotgun_oilrig.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Hunter_Shotgun_Quest_StrongOldMan",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/hunter_shotgun_quest_strongoldman.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Inspector",
+      "before": "/assets/items/t_inspector_icon_normal.webp",
+      "after": "/assets/npcs/inspector.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Kelpie",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/kelpie.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Kelpie_Fire",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/kelpie_fire.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "KingWhale",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/kingwhale.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "LazyCatfish",
+      "before": "/assets/items/t_icon_item_bossdefeatreward_lazycatfish.webp",
+      "after": "/assets/pals/lazycatfish.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "LazyCatfish_Gold",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/lazycatfish_gold.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "LeafMomonga",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/leafmomonga.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "LizardMan",
+      "before": "/assets/items/t_lizardman_icon_normal.webp",
+      "after": "/assets/pals/lizardman.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "LizardMan_Oilrig",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/lizardman.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "LongCat",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/longcat.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Angler01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_angler01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Breeder01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_breeder01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Breeder01_v02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_breeder01_v02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Breeder01_v03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_breeder01_v03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Breeder01_v04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_breeder01_v04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Breeder01_v05",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_breeder01_v05.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_DTairikuPeople01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_dtairikupeople01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_DarkTrader01_02",
+      "before": "/assets/npcs/boss_npc_darktrader.png",
+      "after": "/assets/npcs/male_darktrader01_02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_DarkTrader01_03",
+      "before": "/assets/npcs/boss_npc_darktrader.png",
+      "after": "/assets/npcs/male_darktrader01_03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_DarkTrader01_04",
+      "before": "/assets/npcs/boss_npc_darktrader.png",
+      "after": "/assets/npcs/male_darktrader01_04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_DarkTrader01_Quest",
+      "before": "/assets/npcs/boss_npc_darktrader.png",
+      "after": "/assets/npcs/male_darktrader01.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "Male_DarkTrader02",
+      "before": "/assets/npcs/boss_npc_darktrader.png",
+      "after": "/assets/npcs/male_darktrader02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_DesertPeople01",
+      "before": "/assets/npcs/boss_npc_male_desertpeople.png",
+      "after": "/assets/npcs/male_desertpeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Kigurumi01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_kigurumi01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Ninja01",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/male_ninja01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Ninja01_Seabase",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/male_ninja01_seabase.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_NinjaElite01",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/male_ninjaelite01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_NinjaElite01_Invader",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/male_ninjaelite01_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_NinjaElite01_Seabase",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/male_ninjaelite01_seabase.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_People02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_people02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_People03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_people03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Police_old",
+      "before": "/assets/npcs/boss_npc_police_old.png",
+      "after": "/assets/npcs/male_police_old.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_SakurajimaPeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_sakurajimapeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Scholar01_v01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_scholar01_v01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Scholar01_v02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_scholar01_v02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Scholar01_v03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_scholar01_v03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Scholar01_v04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_scholar01_v04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Scholar01_v05",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_scholar01_v05.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Scholar02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_scholar02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Scientist01_LaserRifle",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/male_scientist01_laserrifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Scientist01_LaserRifle_Invader",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/male_scientist01_laserrifle_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_SnowPeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_snowpeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Soldier01",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Soldier01_EnemyGroup",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier01_enemygroup.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Soldier02",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Soldier02_EnemyGroup",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier02_enemygroup.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Soldier02_Invader",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier02_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Soldier03",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Soldier04",
+      "before": "/assets/npcs/boss_npc_male_soldier.png",
+      "after": "/assets/npcs/male_soldier04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_SorajimaPeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_sorajimapeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_StrongOldMan01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_strongoldman01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_StrongOldMan02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_strongoldman02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_SurveyMan01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_surveyman01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_SurveyMan02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_surveyman02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_SurveyMan03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_surveyman03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_TenrakuPeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_tenrakupeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v04",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v04.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v05",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v05.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v06",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v06.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v07",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v07.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v08",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v08.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v09",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v09.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v10",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v10.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v11",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v11.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v12",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v12.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v13",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v13.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v14",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v14.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v15",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v15.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v16",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v16.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v17",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v17.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v18",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v18.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v19",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v19.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v20",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v20.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v21",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v21.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v22",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v22.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v23",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v23.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v24",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v24.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader01_v25",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader01_v25.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_Trader03",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_trader03.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Male_WorldTreePeople01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/male_worldtreepeople01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "MimicDog",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/mimicdog.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "MobuCitizen",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/mobucitizen.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "MobuCitizen_Male",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/mobucitizen_male.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "MobuVillager",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/mobuvillager.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "MopBaby",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/mopbaby.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "MysteryMask",
+      "before": "/assets/items/t_icon_item_bossdefeatreward_mysterymask.webp",
+      "after": "/assets/pals/mysterymask.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NPC_Dungeon_Shop",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/npc_dungeon_shop.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NPC_FoodRequire_1",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/npc_foodrequire_1.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NPC_PalDisplay_1",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/npc_paldisplay_1.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NegativeOctopus",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/negativeoctopus.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NegativeOctopus_Neutral",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/negativeoctopus_neutral.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NightFox",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/nightfox.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Ninja01_Tower",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/ninja01_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NinjaElite01_Tower",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/ninjaelite01_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NinjaElite_Bowgun",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/ninjaelite_bowgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NinjaElite_Grenade",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/ninjaelite_grenade.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "NinjaElite_NoEquip",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/ninjaelite_noequip.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Ninja_Bowgun",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/ninja_bowgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Ninja_Bowgun_Seabase",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/ninja_bowgun_seabase.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Ninja_Grenade",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/ninja_grenade.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Ninja_NoEquip",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/ninja_noequip.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Ninja_Prisoner",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/ninja_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "PREDATOR_FlowerRabbit_Quest",
+      "before": "/assets/pals/flowerrabbit_quest.webp",
+      "after": "/assets/pals/flowerrabbit.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "PREDATOR_Garm_Quest",
+      "before": "/assets/pals/garm_quest.webp",
+      "after": "/assets/pals/garm.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "PREDATOR_MysteryMask",
+      "before": "/assets/items/t_icon_item_bossdefeatreward_mysterymask.webp",
+      "after": "/assets/pals/mysterymask.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "PREDATOR_MysteryMask_Quest_VikingBoss_Capture02",
+      "before": "/assets/items/t_icon_item_bossdefeatreward_mysterymask.webp",
+      "after": "/assets/pals/mysterymask.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "PREDATOR_PinkLizard_Quest",
+      "before": "/assets/items/t_pinklizard_quest_icon_normal.webp",
+      "after": "/assets/items/t_pinklizard_icon_normal.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "PREDATOR_Umihebi_Fire_Quest",
+      "before": "/assets/items/t_umihebi_fire_quest_icon_normal.webp",
+      "after": "/assets/items/t_umihebi_fire_icon_normal.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "PREDATOR_WhiteShieldDragon_Quest",
+      "before": "/assets/items/t_whiteshielddragon_quest_icon_normal.webp",
+      "after": "/assets/items/t_whiteshielddragon_icon_normal.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "PalPassive_Doctor",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/palpassive_doctor.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "PalTrader",
+      "before": "/assets/items/t_paltrader_icon_normal.webp",
+      "after": "/assets/npcs/paltrader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "PlantSlime",
+      "before": "/assets/items/t_icon_item_bossdefeatreward_plantslime.webp",
+      "after": "/assets/pals/plantslime.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "PlantSlime_Flower",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/plantslime_flower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_BowGun",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_bowgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Chief",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_chief.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Handgun",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_handgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_CrossBow",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_crossbow.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_FlameThrower",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_flamethrower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_GrenadeLauncher",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_grenadelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_Handgun",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_handgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_Katana",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_katana.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_LaserRifle",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_laserrifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_MissileLauncher",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_missilelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_Rifle",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_rifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_Rifle_Quest_DesertBoss",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_rifle_quest_desertboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_RocketLauncher",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_rocketlauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Invader_Shotgun",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_invader_shotgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Rifle",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_rifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Rifle_Crime_Lv4",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_rifle_crime_lv4.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Rifle_Crime_Lv5",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_rifle_crime_lv5.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Rifle_Tower",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_rifle_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Shield_Tower",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_shield_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Shotgun",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_shotgun.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Shotgun_Tower",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_shotgun_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_TreasureGuard_NarrowSite",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_treasureguard_narrowsite.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_Vigilance",
+      "before": "/assets/npcs/boss_npc_police.png",
+      "after": "/assets/npcs/police_vigilance.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Police_old_Prisoner",
+      "before": "/assets/npcs/boss_npc_police_old.png",
+      "after": "/assets/npcs/police_old_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "QuestMan",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/questman.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Quest_Hunter_Fat_GatlingGun01",
+      "before": "/assets/npcs/boss_npc_hunter_fat.png",
+      "after": "/assets/npcs/quest_hunter_fat_gatlinggun01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Quest_Hunter_FlameThrower",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/quest_hunter_flamethrower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Quest_Hunter_Katana01",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/quest_hunter_katana01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Quest_Hunter_RocketLauncher01",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/quest_hunter_rocketlauncher01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Quest_Male_Ninja01",
+      "before": "/assets/npcs/boss_npc_male_ninja.png",
+      "after": "/assets/npcs/quest_male_ninja01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Quest_Male_NinjaElite01",
+      "before": "/assets/npcs/boss_npc_male_ninjaelite.png",
+      "after": "/assets/npcs/quest_male_ninjaelite01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Quest_Male_Scientist01_LaserRifle",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/quest_male_scientist01_laserrifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Quest_Scientist_FlameThrower",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/quest_scientist_flamethrower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "RandomEventShop",
+      "before": "/assets/items/t_randomeventshop_icon_normal.webp",
+      "after": "/assets/npcs/randomeventshop.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Respawn_guide",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/respawn_guide.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_BossDefeat",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_bossdefeat.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_A_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_a_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_B_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_b_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_C_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_c_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_D_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_d_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_E_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_e_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_F_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_f_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_G_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_g_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_H_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_h_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Emote_I_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_emote_i_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Food",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_food.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalCaptureCount",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_palcapturecount.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalCaptureCount_v02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_palcapturecount_v02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_A_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_a_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_B_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_b_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_C_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_c_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_D_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_d_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_E_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_e_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_F_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_f_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_G_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_g_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_H_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_h_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_PalDisplay_I_01",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldisplay_i_01.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Paldex",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldex.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Reward_Paldex_v02",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/reward_paldex_v02.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "RockBeast",
+      "before": "/assets/items/t_icon_item_bossdefeatreward_rockbeast.webp",
+      "after": "/assets/pals/rockbeast.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "RockBeast_Ice",
+      "before": "/assets/items/t_icon_item_bossdefeatreward_rockbeast_ice.webp",
+      "after": "/assets/pals/rockbeast_ice.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SakurajimaBoss",
+      "before": "/assets/items/t_human_sakurajimaboss_icon_normal.webp",
+      "after": "/assets/npcs/sakurajimaboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SamuraiDog",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/samuraidog.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Scientist_FlameThrower",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/scientist_flamethrower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Scientist_FlameThrower_Invader",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/scientist_flamethrower_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Scientist_GrenadeLauncher",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/scientist_grenadelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Scientist_MissileLauncher",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/scientist_missilelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Scientist_Prisoner",
+      "before": "/assets/npcs/boss_npc_male_scientist.png",
+      "after": "/assets/npcs/scientist_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SkinChangeGuide",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/skinchangeguide.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SmallArmadillo",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/smallarmadillo.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SnowBoss",
+      "before": "/assets/items/t_human_snowboss_icon_normal.webp",
+      "after": "/assets/npcs/snowboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SnowPeafowl",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/snowpeafowl.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SorajimaBoss",
+      "before": "/assets/items/t_human_sorajimaboss_icon_normal.webp",
+      "after": "/assets/npcs/sorajimaboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SorajimaTowerGuide",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/sorajimatowerguide.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SweetsSheep",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/sweetssheep.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SweetsSheep_Ground",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/sweetssheep_ground.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SwordCutlassfish",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/swordcutlassfish.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "SwordCutlassfish_Fire",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/swordcutlassfish_fire.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "TentacleTurtle",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/tentacleturtle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "TentacleTurtle_Ground",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/tentacleturtle_ground.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Viking",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "VikingBoss",
+      "before": "/assets/items/t_human_vikingboss_icon_normal.webp",
+      "after": "/assets/npcs/vikingboss.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "VikingBoss_Quest_Ally",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/vikingboss.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "VikingElite_Tower",
+      "before": "/assets/npcs/boss_npc_vikingelite.png",
+      "after": "/assets/npcs/vikingelite_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Viking_Elite",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking_elite.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Viking_Elite_Invader",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking_elite_invader.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Viking_GrenadeLauncher",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking_grenadelauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Viking_Melee",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking_melee.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Viking_Prisoner",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking_prisoner.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Viking_RocketLauncher",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking_rocketlauncher.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Viking_Tower",
+      "before": "/assets/npcs/boss_npc_viking.png",
+      "after": "/assets/npcs/viking_tower.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "VisitingMerchant",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/visitingmerchant.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Visitor_Hunter_Rifle",
+      "before": "/assets/npcs/boss_npc_hunter.png",
+      "after": "/assets/npcs/visitor_hunter_rifle.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Visitor_Present",
+      "before": "/assets/items/t_visitor_present_icon_normal.webp",
+      "after": "/assets/npcs/visitor_present.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Visitor_Recruiter",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/visitor_recruiter.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "WeaponsDealer",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/weaponsdealer.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "WildlifeSanctuary_guide",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/wildlifesanctuary_guide.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "WindChimes",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/windchimes.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "WindChimes_Ice",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/windchimes_ice.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "WingGolem",
+      "before": "/assets/items/t_winggolem_icon_normal.webp",
+      "after": "/assets/pals/winggolem.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "WingGolem_Oilrig",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/winggolem.webp",
+      "matchType": "base_fallback"
+    },
+    {
+      "id": "WizardOwl",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/wizardowl.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "WoolFox",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/woolfox.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "WorldTreeDragon",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/worldtreedragon.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaBoss001",
+      "before": "/assets/items/t_yakushimaboss001_green_icon_normal.webp",
+      "after": "/assets/pals/yakushimaboss001.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaBoss001_Small",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimaboss001_small.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster001",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster001.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster001_Blue",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster001_blue.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster001_Pink",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster001_pink.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster001_Purple",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster001_purple.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster001_Rainbow",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster001_rainbow.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster001_Red",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster001_red.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster002",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster002.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster003",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster003.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "YakushimaMonster003_Purple",
+      "before": "/assets/items/t_unknown_icon_normal.webp",
+      "after": "/assets/pals/yakushimamonster003_purple.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Yamishima_guide1",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/yamishima_guide1.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Yamishima_guide2",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/yamishima_guide2.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Yamishima_guide3",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/yamishima_guide3.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Yamishima_guide4",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/yamishima_guide4.webp",
+      "matchType": "exact"
+    },
+    {
+      "id": "Yamishima_guide5",
+      "before": "/assets/npcs/t_commonhuman_icon_normal.webp",
+      "after": "/assets/npcs/yamishima_guide5.webp",
+      "matchType": "exact"
+    }
+  ],
+  "missingAssets": [
+    {
+      "id": "Arena_BossDefeat",
+      "name": "Veteran Hunter",
+      "kind": "npc"
+    },
+    {
+      "id": "Arena_Ranger04",
+      "name": "Sweet-Smelling Hunter",
+      "kind": "npc"
+    },
+    {
+      "id": "Arena_Reward_Emote",
+      "name": "Messenger of Love",
+      "kind": "npc"
+    },
+    {
+      "id": "Arena_Scholar01",
+      "name": "Legend-Loving Researcher",
+      "kind": "npc"
+    },
+    {
+      "id": "RAID_YakushimaBoss002",
+      "name": "Moon Lord",
+      "kind": "pal"
+    },
+    {
+      "id": "RAID_YakushimaBoss002_2",
+      "name": "Moon Lord",
+      "kind": "pal"
+    },
+    {
+      "id": "RAID_YakushimaBoss002_Hand_Left",
+      "name": "Moon Lord",
+      "kind": "pal"
+    },
+    {
+      "id": "RAID_YakushimaBoss002_Hand_Left_2",
+      "name": "Moon Lord",
+      "kind": "pal"
+    },
+    {
+      "id": "RAID_YakushimaBoss002_Hand_Right",
+      "name": "Moon Lord",
+      "kind": "pal"
+    },
+    {
+      "id": "RAID_YakushimaBoss002_Hand_Right_2",
+      "name": "Moon Lord",
+      "kind": "pal"
+    },
+    {
+      "id": "RAID_YakushimaBoss002_Head",
+      "name": "Moon Lord",
+      "kind": "pal"
+    },
+    {
+      "id": "RAID_YakushimaBoss002_Head_2",
+      "name": "Moon Lord",
+      "kind": "pal"
+    },
+    {
+      "id": "SecurityDrone",
+      "name": "Attack Chopper",
+      "kind": "npc"
+    },
+    {
+      "id": "SecurityDrone_Field",
+      "name": "PIDF Drone",
+      "kind": "npc"
+    },
+    {
+      "id": "WildlifeSanctuaryDrone",
+      "name": "Patrol Drone",
+      "kind": "npc"
+    }
+  ]
+}

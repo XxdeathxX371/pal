@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+dist-server/
+release/
+backend/backups/
+.aistudio/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+

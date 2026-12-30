@@ -1,0 +1,48 @@
+appId: app.palforge.editor
+productName: PalForge
+copyright: Copyright © 2026 PalForge
+directories:
+  buildResources: build
+  output: release
+publish: null
+files:
+  - electron/**/*
+  - dist/**/*
+  - '!dist/assets/aistudio/**/*'
+  - dist-server/**/*
+  - build/icon.png
+  - build/icon.ico
+  - package.json
+  - node_modules/**/*
+  - '!node_modules/**/{test,__tests__,tests,powered-test,example,examples}/**'
+  - '!node_modules/**/*.map'
+  - '!node_modules/.cache/**'
+extraResources:
+  - from: dist-bridge/
+    to: bin/
+    filter:
+      - '**/*'
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+  - from: LICENSE
+    to: LICENSE
+asar: true
+win:
+  icon: build/icon.ico
+  artifactName: PalForge-${version}-win-${arch}.${ext}
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PalForge
+portable:
+  artifactName: PalForge-${version}-portable-${arch}.exe
