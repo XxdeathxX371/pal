@@ -49,6 +49,8 @@ export interface BlueprintPalRecord {
   workOverrides?: Record<string, number>;
 }
 
+export type BlueprintInclusionSource = 'belong_to_base' | 'proximity_fallback';
+
 export interface BlueprintStructure {
   localX: number;
   localY: number;
@@ -61,6 +63,7 @@ export interface BlueprintStructure {
   objectType: string;
   category?: BlueprintItemCategory;
   radiusCm?: number;
+  inclusionSource?: BlueprintInclusionSource;
   properties: Record<string, unknown>;
 }
 
@@ -69,8 +72,12 @@ export interface BlueprintWorkstation {
   localY: number;
   localZ: number;
   yawRotation: number;
+  pitchRotation?: number;
+  rollRotation?: number;
+  scale?: { x: number; y: number; z: number };
   workstationId: string;
   assignedPalTemplateId?: string;
+  inclusionSource?: BlueprintInclusionSource;
   properties?: Record<string, unknown>;
 }
 
@@ -86,10 +93,14 @@ export interface BlueprintStorageGroup {
   localY: number;
   localZ: number;
   yawRotation: number;
+  pitchRotation?: number;
+  rollRotation?: number;
+  scale?: { x: number; y: number; z: number };
   containerKey: string;
   label: string;
   slotCount: number;
   items?: BlueprintStorageItem[];
+  inclusionSource?: BlueprintInclusionSource;
   properties?: Record<string, unknown>;
 }
 
@@ -120,11 +131,16 @@ export interface BaseBlueprint {
   };
   ownershipStripped?: boolean;
   includesChestItems?: boolean;
+  proximityIncludedCount?: number;
+  baseRadiusCm?: number;
+  isSyntheticFallback?: boolean;
+  extractionWarning?: string;
 }
 
 export interface TransformedBlueprintItem {
   id: string;
   label: string;
+  buildingId?: string;
   category: BlueprintItemCategory;
   localX: number;
   localY: number;
@@ -133,7 +149,12 @@ export interface TransformedBlueprintItem {
   worldY: number;
   worldZ: number;
   yawRotation: number;
+  pitchRotation?: number;
+  rollRotation?: number;
+  scale?: { x: number; y: number; z: number };
   radiusCm: number;
+  storageIndex?: number;
+  inclusionSource?: BlueprintInclusionSource;
   regeneratedGuid?: string;
   collision?: {
     outOfBounds?: boolean;

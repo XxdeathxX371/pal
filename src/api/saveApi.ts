@@ -42,6 +42,7 @@ export interface SaveChangesResponse {
   backupPath?: string;
   backups?: string[];
   modifiedFiles?: string[];
+  directWritten?: boolean;
   downloadUrl?: string;
 }
 
@@ -72,7 +73,7 @@ export function resolveDownloadUrl(downloadPath: string): string {
 
 export async function getSaveHealth(): Promise<SaveHealthStatus> {
   try {
-    const res = await fetch(`${API_BASE_URL}/health`);
+    const res = await fetch(`${API_BASE_URL}/save/health`);
     const data = (await res.json()) as SaveHealthStatus;
     return data;
   } catch {
@@ -453,6 +454,7 @@ export async function pasteBaseBlueprint(body: {
   nudgeY: number;
   nudgeZ: number;
   buildOptions?: Record<string, unknown>;
+  world?: WorldSaveState;
 }): Promise<
   | {
       ok: true;
@@ -528,6 +530,64 @@ export async function updateLocalData(params: {
     method: 'POST',
     body: form,
   });
+}
+
+export async function downloadLocalAppZip(onProgress?: (pct: number) => void): Promise<void> {
+  const infoRes = await fetch(`${API_BASE_URL}/download-local-zip?info=1`);
+  if (!infoRes.ok) {
+    let msg = `Download preparation failed (HTTP ${infoRes.status}).`;
+    try {
+      const data = (await infoRes.json()) as { error?: string };
+      if (data.error) msg = data.error;
+    } catch {
+      // ignore non-JSON body
+    }
+    throw new Error(msg);
+  }
+  const info = (await infoRes.json()) as { ok?: boolean; size?: number; filename?: string; error?: string };
+  const totalSize = Number(info.size ?? 0);
+  if (!info.ok || !Number.isFinite(totalSize) || totalSize <= 0) {
+    throw new Error(info.error || 'Could not determine archive size.');
+  }
+
+  const chunkSize = 10 * 1024 * 1024; // 10 MB per chunk — safely under Cloud Run's 32 MB proxy cap
+  const parts: ArrayBuffer[] = [];
+  let offset = 0;
+  onProgress?.(0);
+
+  while (offset < totalSize) {
+    const len = Math.min(chunkSize, totalSize - offset);
+    const chunkRes = await fetch(
+      `${API_BASE_URL}/download-local-zip?offset=${offset}&length=${len}`,
+    );
+    if (!chunkRes.ok) {
+      let msg = `Download chunk failed (HTTP ${chunkRes.status}).`;
+      try {
+        const data = (await chunkRes.json()) as { error?: string };
+        if (data.error) msg = data.error;
+      } catch {
+        // ignore non-JSON body
+      }
+      throw new Error(msg);
+    }
+    const buf = await chunkRes.arrayBuffer();
+    if (buf.byteLength === 0) {
+      throw new Error('Unexpected empty chunk while downloading local archive.');
+    }
+    parts.push(buf);
+    offset += buf.byteLength;
+    onProgress?.(Math.min(100, Math.round((offset / totalSize) * 100)));
+  }
+
+  const blob = new Blob(parts, { type: 'application/zip' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = info.filename || 'palforge-local.zip';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 

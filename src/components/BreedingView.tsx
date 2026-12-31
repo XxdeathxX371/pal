@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   Filter,
   GitBranch,
   HeartHandshake,
@@ -73,6 +75,9 @@ export function BreedingView({
   const [onlyOwned, setOnlyOwned] = useState(false);
   const [desiredPassives, setDesiredPassives] = useState<string[]>([]);
   const [passiveSearch, setPassiveSearch] = useState('');
+  const [bfsMaxDepth, setBfsMaxDepth] = useState<number>(3);
+  const [routeSort, setRouteSort] = useState<'score' | 'steps' | 'iv'>('score');
+  const [copiedRouteIdx, setCopiedRouteIdx] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -303,7 +308,7 @@ export function BreedingView({
       const handleErr = () => {
         if (reqId !== reqIdRef.current) return;
         const t0 = performance.now();
-        const fallback = runBfsBreedingSearch(data, ownedBySpecies, targetChild, desiredPassives, 3, 12);
+        const fallback = runBfsBreedingSearch(data, ownedBySpecies, targetChild, desiredPassives, bfsMaxDepth, 18);
         setBreedingPaths(fallback);
         setBfsElapsedMs(Math.round((performance.now() - t0) * 10) / 10);
         setBfsRunning(false);
@@ -317,17 +322,47 @@ export function BreedingView({
         ownedEntries,
         targetId: targetChild,
         desiredPassives,
-        maxDepth: 3,
-        maxResults: 12,
+        maxDepth: bfsMaxDepth,
+        maxResults: 18,
       });
     } catch {
       const t0 = performance.now();
-      const fallback = runBfsBreedingSearch(data, ownedBySpecies, targetChild, desiredPassives, 3, 12);
+      const fallback = runBfsBreedingSearch(data, ownedBySpecies, targetChild, desiredPassives, bfsMaxDepth, 18);
       setBreedingPaths(fallback);
       setBfsElapsedMs(Math.round((performance.now() - t0) * 10) / 10);
       setBfsRunning(false);
     }
-  }, [data, index, hasSave, mode, ownedBySpecies, targetChild, desiredPassives]);
+  }, [data, index, hasSave, mode, ownedBySpecies, targetChild, desiredPassives, bfsMaxDepth]);
+
+  const sortedBreedingPaths = useMemo(() => {
+    const copy = [...breedingPaths];
+    if (routeSort === 'steps') {
+      copy.sort((a, b) => a.steps.length - b.steps.length || b.totalScore - a.totalScore);
+    } else if (routeSort === 'iv') {
+      copy.sort((a, b) => {
+        const ivA = a.steps.length ? Math.max(...a.steps.map((s) => s.avgIv)) : 0;
+        const ivB = b.steps.length ? Math.max(...b.steps.map((s) => s.avgIv)) : 0;
+        return ivB - ivA || b.totalScore - a.totalScore;
+      });
+    } else {
+      copy.sort((a, b) => b.totalScore - a.totalScore || a.steps.length - b.steps.length);
+    }
+    return copy;
+  }, [breedingPaths, routeSort]);
+
+  function handleCopyRoute(bp: BfsBreedingRoute, idx: number) {
+    const lines = [
+      `PalForge Breeding Route → ${getDisplayName(targetChild)} (Score ${bp.totalScore}, ${bp.steps.length} step${bp.steps.length === 1 ? '' : 's'})`,
+      ...bp.steps.map(
+        (st, sIdx) =>
+          `${sIdx + 1}. ${getDisplayName(st.a)} + ${getDisplayName(st.b)} → ${getDisplayName(st.child)} [${st.genderNote}, Avg IV ${st.avgIv.toFixed(1)}]`,
+      ),
+    ];
+    void navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      setCopiedRouteIdx(idx);
+      setTimeout(() => setCopiedRouteIdx((prev) => (prev === idx ? null : prev)), 1500);
+    });
+  }
 
   const passiveMatches = useMemo(() => {
     if (!hasSave || desiredPassives.length === 0) return [];
@@ -749,24 +784,32 @@ export function BreedingView({
               />
             </div>
             <div className="max-h-[420px] space-y-1 overflow-y-auto pr-1">
-              {filteredTargets.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setTargetChild(k)}
-                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
-                    targetChild === k
-                      ? 'bg-blue-600/15 font-semibold text-blue-700 dark:text-blue-300'
-                      : 'hover:bg-slate-100 dark:hover:bg-[#191f2e]'
-                  }`}
-                >
-                  <EntitySprite entityId={k} sizeClass="w-6 h-6" />
-                  <span className="min-w-0 flex-1 truncate">{getDisplayName(k)}</span>
-                  <span className="font-mono text-[10px] tabular-nums text-slate-400">
-                    {data.pal_info[k].combi_rank}
-                  </span>
-                </button>
-              ))}
+              {filteredTargets.map((k) => {
+                const owned = ownedBySpecies.get(k)?.length ?? 0;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setTargetChild(k)}
+                    className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+                      targetChild === k
+                        ? 'bg-blue-600/15 font-semibold text-blue-700 dark:text-blue-300'
+                        : 'hover:bg-slate-100 dark:hover:bg-[#191f2e]'
+                    }`}
+                  >
+                    <EntitySprite entityId={k} sizeClass="w-6 h-6" />
+                    <span className="min-w-0 flex-1 truncate">{getDisplayName(k)}</span>
+                    <span className="font-mono text-[10px] tabular-nums text-slate-400">
+                      {data.pal_info[k].combi_rank}
+                    </span>
+                    {hasSave && owned > 0 && (
+                      <span className="font-mono text-[10px] tabular-nums text-emerald-500">
+                        ×{owned}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -858,14 +901,44 @@ export function BreedingView({
             ) : (
               <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                    Scored BFS Routes to {getDisplayName(targetChild)}
-                  </h2>
-                  <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    {bfsRunning
-                      ? 'Searching in background worker…'
-                      : `Worker search${bfsElapsedMs !== null ? ` · ${bfsElapsedMs} ms` : ''} · passives · avg IV · gender`}
-                  </span>
+                  <div>
+                    <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                      Scored BFS Routes to {getDisplayName(targetChild)}
+                    </h2>
+                    <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                      {bfsRunning
+                        ? 'Searching in background worker…'
+                        : `${sortedBreedingPaths.length} route${sortedBreedingPaths.length === 1 ? '' : 's'}${bfsElapsedMs !== null ? ` · ${bfsElapsedMs} ms` : ''} · passives · avg IV · gender`}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <label className="inline-flex h-7 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2 dark:border-[#2c3448] dark:bg-[#171c28]">
+                      <span className="text-slate-500">Depth</span>
+                      <select
+                        aria-label="Max BFS breeding depth"
+                        value={bfsMaxDepth}
+                        onChange={(e) => setBfsMaxDepth(Number(e.target.value))}
+                        className="bg-transparent font-mono font-semibold text-slate-800 focus:outline-none dark:text-slate-100"
+                      >
+                        <option value={2}>2</option>
+                        <option value={3}>3</option>
+                        <option value={4}>4</option>
+                      </select>
+                    </label>
+                    <label className="inline-flex h-7 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2 dark:border-[#2c3448] dark:bg-[#171c28]">
+                      <span className="text-slate-500">Sort</span>
+                      <select
+                        aria-label="Sort breeding routes"
+                        value={routeSort}
+                        onChange={(e) => setRouteSort(e.target.value as 'score' | 'steps' | 'iv')}
+                        className="bg-transparent font-semibold text-slate-800 focus:outline-none dark:text-slate-100"
+                      >
+                        <option value="score">Best Score</option>
+                        <option value="steps">Fewest Steps</option>
+                        <option value="iv">Highest Avg IV</option>
+                      </select>
+                    </label>
+                  </div>
                 </div>
                 {!hasSave ? (
                   <div className="rounded-lg border border-dashed border-slate-300 py-10 text-center text-xs text-slate-500 dark:border-[#2c3448] dark:text-slate-400">
@@ -876,11 +949,11 @@ export function BreedingView({
                     <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
                     <span>Computing scored multi-step BFS routes off the main thread…</span>
                   </div>
-                ) : breedingPaths.length === 0 ? (
+                ) : sortedBreedingPaths.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-slate-300 py-10 text-center text-xs text-slate-500 dark:border-[#2c3448] dark:text-slate-400">
-                    No 1–3 step breeding route found from your currently owned Pals.
+                    No 1–{bfsMaxDepth} step breeding route found from your currently owned Pals. Try increasing max depth to 4.
                   </div>
-                ) : breedingPaths[0].steps.length === 0 && breedingPaths[0].alreadyOwned ? (
+                ) : sortedBreedingPaths[0].steps.length === 0 && sortedBreedingPaths[0].alreadyOwned ? (
                   <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>
@@ -889,7 +962,7 @@ export function BreedingView({
                   </div>
                 ) : (
                   <div className="max-h-[500px] space-y-3 overflow-y-auto pr-1">
-                    {breedingPaths.map((bp, idx) => (
+                    {sortedBreedingPaths.map((bp, idx) => (
                       <div
                         key={idx}
                         className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-[#222838] dark:bg-[#151a26]"
@@ -899,9 +972,28 @@ export function BreedingView({
                             Route #{idx + 1} · {bp.steps.length} {bp.steps.length === 1 ? 'Step' : 'Steps'}
                             {bp.alreadyOwned ? ' (Upgrade)' : ''}
                           </span>
-                          <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
-                            Score {bp.totalScore}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyRoute(bp, idx)}
+                              className="inline-flex h-6 items-center gap-1 rounded border border-slate-300 bg-white px-2 font-mono text-[10px] font-semibold text-slate-600 hover:border-blue-500 hover:text-blue-600 dark:border-[#2c3448] dark:bg-[#0f141e] dark:text-slate-300"
+                            >
+                              {copiedRouteIdx === idx ? (
+                                <>
+                                  <Check className="h-3 w-3 text-emerald-500" />
+                                  Copied
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3 w-3" />
+                                  Copy
+                                </>
+                              )}
+                            </button>
+                            <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                              Score {bp.totalScore}
+                            </span>
+                          </div>
                         </div>
                         <div className="space-y-2.5">
                           {bp.steps.map((st, sIdx) => (
@@ -942,6 +1034,18 @@ export function BreedingView({
                                 <span className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
                                   Avg IV {st.avgIv.toFixed(1)}
                                 </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setParentA(st.a);
+                                    setParentB(st.b);
+                                    setMode('parents');
+                                  }}
+                                  title="Inspect this breeding step in Parents → Child calculator"
+                                  className="rounded border border-blue-500/40 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-600 hover:bg-blue-500/20 dark:text-blue-300"
+                                >
+                                  Load Step
+                                </button>
                               </div>
 
                               {(st.bestPalA || st.bestPalB || st.matchedPassives.length > 0) && (

@@ -51,7 +51,7 @@ import {
 import { LivingPaldeckModal, PalCompareModal, PalShareImportModal } from '../PowerModals';
 import { ElementIcon, EntitySprite } from '../Sprites';
 
-type PalSortKey = 'slot' | 'level_desc' | 'level_asc' | 'paldeck' | 'name' | 'rank_desc' | 'special';
+type PalSortKey = 'slot' | 'level_desc' | 'level_asc' | 'iv_desc' | 'paldeck' | 'name' | 'rank_desc' | 'special';
 
 interface PalboxTabProps {
   pals: PalInstance[];
@@ -138,6 +138,7 @@ export function PalboxTab({
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [search, setSearch] = useState('');
   const [elementFilter, setElementFilter] = useState('All');
+  const [genderFilter, setGenderFilter] = useState<'All' | 'Male' | 'Female'>('All');
   const [passiveFilter, setPassiveFilter] = useState('All');
   const [traitFilter, setTraitFilter] = useState<'none' | 'alpha' | 'lucky' | 'awakened' | 'maxiv' | 'star4' | 'work10'>('none');
   const [sortBy, setSortBy] = useState<PalSortKey>('slot');
@@ -216,6 +217,7 @@ export function PalboxTab({
     const list = palboxPals.filter((p) => {
       const meta = getEntityMeta(p.entityId);
       if (!matchesElementFilter(meta.elements, elementFilter)) return false;
+      if (genderFilter !== 'All' && p.gender !== genderFilter) return false;
       if (passiveFilter !== 'All' && !p.passives.includes(passiveFilter)) return false;
       if (traitFilter === 'alpha' && !p.isAlpha) return false;
       if (traitFilter === 'lucky' && !p.isLucky) return false;
@@ -237,6 +239,13 @@ export function PalboxTab({
     if (sortBy === 'level_desc') return [...list].sort((a, b) => b.level - a.level || b.rank - a.rank);
     if (sortBy === 'level_asc') return [...list].sort((a, b) => a.level - b.level);
     if (sortBy === 'rank_desc') return [...list].sort((a, b) => b.rank - a.rank || b.level - a.level);
+    if (sortBy === 'iv_desc') {
+      return [...list].sort((a, b) => {
+        const ivA = a.ivs.hp + a.ivs.attack + a.ivs.defense;
+        const ivB = b.ivs.hp + b.ivs.attack + b.ivs.defense;
+        return ivB - ivA || b.level - a.level;
+      });
+    }
     if (sortBy === 'name') {
       return [...list].sort((a, b) =>
         (a.nickname || getEntityMeta(a.entityId).name).localeCompare(
@@ -261,7 +270,7 @@ export function PalboxTab({
       );
     }
     return list;
-  }, [palboxPals, search, elementFilter, passiveFilter, traitFilter, sortBy]);
+  }, [palboxPals, search, elementFilter, genderFilter, passiveFilter, traitFilter, sortBy]);
 
   function selectAllCurrentView() {
     const pool = boxView === 'base' ? basePals : filteredPalbox;
@@ -296,6 +305,36 @@ export function PalboxTab({
   const exportTargets =
     selectedUids.size > 0 ? [...selectedUids] : activePool.map((p) => p.uid);
 
+  function invertCurrentViewSelection() {
+    const pool = boxView === 'base' ? basePals : filteredPalbox;
+    setSelectedUids((prev) => {
+      const next = new Set(prev);
+      for (const p of pool) {
+        if (next.has(p.uid)) next.delete(p.uid);
+        else next.add(p.uid);
+      }
+      return next;
+    });
+  }
+
+  function runQuickBulk(patch: Partial<BulkEditOptions>) {
+    if (selectedUids.size === 0) return;
+    onBulkEdit([...selectedUids], {
+      applyPassives: false,
+      passivePresetId: null,
+      applyActiveSkills: false,
+      activeSkillPresetId: null,
+      setAwakened: 'keep',
+      setAlpha: 'keep',
+      setLucky: 'keep',
+      includeLuckyPassive: false,
+      maxLevel: false,
+      maxBond: false,
+      maxWork: false,
+      ...patch,
+    });
+  }
+
   const maxVisibleListSlots = Math.max(24, palboxPals.length + 6);
   const availableSlots = Math.max(0, palboxCapacity - palboxPals.length);
   const availablePartySlots = Math.max(0, 5 - partyPals.length);
@@ -304,7 +343,12 @@ export function PalboxTab({
     2: Math.max(0, 20 - pals.filter((p) => p.container === 'base' && (p.baseIndex ?? 1) === 2).length),
     3: Math.max(0, 20 - pals.filter((p) => p.container === 'base' && (p.baseIndex ?? 1) === 3).length),
   };
-  const hasActiveFilter = Boolean(search.trim()) || elementFilter !== 'All' || passiveFilter !== 'All';
+  const hasActiveFilter =
+    Boolean(search.trim()) ||
+    elementFilter !== 'All' ||
+    genderFilter !== 'All' ||
+    passiveFilter !== 'All' ||
+    traitFilter !== 'none';
   const isSortedOrFiltered = hasActiveFilter || sortBy !== 'slot';
 
   const activeBaseInfo = bases[activeBaseIndex - 1] ?? {
@@ -399,9 +443,29 @@ export function PalboxTab({
               <span>{meta.paldeckId}</span>
             </div>
           </div>
-          <span className="hidden font-mono text-[11px] tabular-nums text-slate-500 sm:inline">
-            Rank {p.rank}★
-          </span>
+          <div className="hidden shrink-0 items-center gap-2 font-mono text-[11px] tabular-nums text-slate-500 sm:flex">
+            {(() => {
+              const avgIv = Math.round((p.ivs.hp + p.ivs.attack + p.ivs.defense) / 3);
+              const passiveCount = p.passives.filter(Boolean).length;
+              return (
+                <>
+                  <span
+                    className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                      avgIv >= 95
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
+                        : 'border-slate-200 bg-white/70 text-slate-500 dark:border-[#2a3142] dark:bg-[#121620] dark:text-slate-400'
+                    }`}
+                  >
+                    IV {avgIv}
+                  </span>
+                  <span className="rounded border border-slate-200 bg-white/70 px-1.5 py-0.5 text-[10px] text-slate-500 dark:border-[#2a3142] dark:bg-[#121620] dark:text-slate-400">
+                    {passiveCount}/4P
+                  </span>
+                  <span>{p.rank}★</span>
+                </>
+              );
+            })()}
+          </div>
         </button>
       </div>
     );
@@ -748,6 +812,101 @@ export function PalboxTab({
           </div>
         </div>
 
+        {/* Inline Bulk Quick-Actions Bar when one or more Pals are selected */}
+        {selectedUids.size > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/10 px-3 py-2 text-[11px]">
+            <span className="mr-1 font-mono font-bold tabular-nums text-blue-700 dark:text-blue-300">
+              {selectedUids.size} selected
+            </span>
+            <button
+              type="button"
+              onClick={() => runQuickBulk({ maxLevel: true })}
+              className="inline-flex h-6 items-center gap-1 rounded bg-blue-600 px-2 font-semibold text-white hover:bg-blue-500"
+            >
+              <Zap className="h-3 w-3" />
+              Max Lv
+            </button>
+            <button
+              type="button"
+              onClick={() => runQuickBulk({ maxIvsOnly: true })}
+              className="h-6 rounded border border-emerald-500/45 bg-emerald-500/15 px-2 font-semibold text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300"
+            >
+              IV 100
+            </button>
+            <button
+              type="button"
+              onClick={() => runQuickBulk({ maxRankOnly: true })}
+              className="h-6 rounded border border-amber-500/45 bg-amber-500/15 px-2 font-semibold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300"
+            >
+              4★
+            </button>
+            <button
+              type="button"
+              onClick={() => runQuickBulk({ maxBond: true })}
+              className="h-6 rounded border border-pink-500/45 bg-pink-500/15 px-2 font-semibold text-pink-700 hover:bg-pink-500/25 dark:text-pink-300"
+            >
+              Bond 100
+            </button>
+            <button
+              type="button"
+              onClick={() => runQuickBulk({ maxWork: true })}
+              className="h-6 rounded border border-cyan-500/45 bg-cyan-500/15 px-2 font-semibold text-cyan-700 hover:bg-cyan-500/25 dark:text-cyan-300"
+            >
+              Work 10
+            </button>
+            <button
+              type="button"
+              onClick={() => runQuickBulk({ setAwakened: 'on' })}
+              className="h-6 rounded border border-fuchsia-500/45 bg-fuchsia-500/15 px-2 font-semibold text-fuchsia-700 hover:bg-fuchsia-500/25 dark:text-fuchsia-300"
+            >
+              Awaken
+            </button>
+            <button
+              type="button"
+              onClick={() => runQuickBulk({ setAlpha: 'on' })}
+              className="h-6 rounded border border-rose-500/40 bg-rose-500/10 px-2 font-semibold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
+            >
+              Alpha
+            </button>
+            <button
+              type="button"
+              onClick={() => runQuickBulk({ setLucky: 'on', includeLuckyPassive: true })}
+              className="h-6 rounded border border-yellow-500/45 bg-yellow-500/15 px-2 font-semibold text-yellow-700 hover:bg-yellow-500/25 dark:text-yellow-300"
+            >
+              Lucky
+            </button>
+            <button
+              type="button"
+              onClick={() => onBulkHeal([...selectedUids])}
+              className="h-6 rounded border border-slate-300 bg-white/80 px-2 font-semibold text-slate-700 hover:bg-white dark:border-[#343c52] dark:bg-[#171c28] dark:text-slate-200"
+            >
+              Heal
+            </button>
+            <button
+              type="button"
+              onClick={() => setBulkEditOpen(true)}
+              className="h-6 rounded border border-blue-500/45 bg-white/80 px-2 font-semibold text-blue-700 hover:bg-white dark:border-blue-400/40 dark:bg-[#171c28] dark:text-blue-300"
+            >
+              More…
+            </button>
+            <button
+              type="button"
+              onClick={invertCurrentViewSelection}
+              className="h-6 rounded border border-slate-300 bg-white/80 px-2 font-medium text-slate-600 hover:bg-white dark:border-[#343c52] dark:bg-[#171c28] dark:text-slate-300"
+            >
+              Invert
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedUids(new Set())}
+              className="ml-auto inline-flex h-6 items-center gap-0.5 rounded px-1.5 font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+            >
+              <X className="h-3 w-3" />
+              Clear
+            </button>
+          </div>
+        )}
+
         {boxView === 'palbox' ? (
           <>
             {/* Always-Visible Quick-Filter Search Bar: Search, Element, Passive, Sort, View Switch */}
@@ -801,6 +960,17 @@ export function PalboxTab({
                   ))}
                 </select>
 
+                <select
+                  aria-label="Filter by gender"
+                  value={genderFilter}
+                  onChange={(e) => setGenderFilter(e.target.value as 'All' | 'Male' | 'Female')}
+                  className="h-8 rounded-md border border-slate-300 bg-slate-50 px-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none dark:border-[#2d3548] dark:bg-[#171c28] dark:text-slate-200"
+                >
+                  <option value="All">All Genders</option>
+                  <option value="Male">♂ Male</option>
+                  <option value="Female">♀ Female</option>
+                </select>
+
                 <label className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-2 text-[11px] font-medium text-slate-700 dark:border-[#2d3548] dark:bg-[#171c28] dark:text-slate-200">
                   <ArrowUpDown className="h-3 w-3 text-slate-400" />
                   <select
@@ -812,6 +982,7 @@ export function PalboxTab({
                     <option value="slot">Slot Order</option>
                     <option value="level_desc">Level: High → Low</option>
                     <option value="level_asc">Level: Low → High</option>
+                    <option value="iv_desc">Avg IV: High → Low</option>
                     <option value="paldeck">Paldeck #</option>
                     <option value="name">Name A → Z</option>
                     <option value="rank_desc">Rank ★ High → Low</option>
@@ -893,6 +1064,7 @@ export function PalboxTab({
                       onClick={() => {
                         setSearch('');
                         setElementFilter('All');
+                        setGenderFilter('All');
                         setPassiveFilter('All');
                         setTraitFilter('none');
                       }}

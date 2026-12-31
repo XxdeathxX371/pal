@@ -1,7 +1,7 @@
 import type { PalInstance, PlayerProfile, WorldSaveState } from '../types/palstudio';
 
 export interface DiffChangeItem {
-  category: 'player' | 'pal' | 'tech' | 'inventory' | 'effigy';
+  category: 'player' | 'pal' | 'tech' | 'inventory' | 'effigy' | 'base' | 'guild';
   label: string;
   detail: string;
 }
@@ -207,6 +207,117 @@ export function computeWorldDiff(
       label: 'Palbox',
       detail: `Capacity ${baseline.palboxCapacity} → ${current.palboxCapacity}`,
     });
+  }
+
+  const baseGuildsById = new Map((baseline.guilds ?? []).map((g) => [g.id, g]));
+  for (const currGuild of current.guilds ?? []) {
+    const baseGuild = baseGuildsById.get(currGuild.id);
+    if (!baseGuild) {
+      changes.push({
+        category: 'guild',
+        label: currGuild.name,
+        detail: `Guild added (${currGuild.bases.length} bases)`,
+      });
+      continue;
+    }
+    if (
+      baseGuild.name !== currGuild.name ||
+      baseGuild.leaderName !== currGuild.leaderName ||
+      (baseGuild.adminPlayerUid ?? null) !== (currGuild.adminPlayerUid ?? null) ||
+      (baseGuild.baseCampLevel ?? null) !== (currGuild.baseCampLevel ?? null)
+    ) {
+      changes.push({
+        category: 'guild',
+        label: currGuild.name,
+        detail:
+          baseGuild.name !== currGuild.name
+            ? `Renamed (${baseGuild.name} → ${currGuild.name})`
+            : 'Guild settings updated',
+      });
+    }
+    if (JSON.stringify(baseGuild.guildChest ?? []) !== JSON.stringify(currGuild.guildChest ?? [])) {
+      changes.push({
+        category: 'guild',
+        label: currGuild.name,
+        detail: `Guild chest updated (${(currGuild.guildChest ?? []).length} stacks)`,
+      });
+    }
+    if (JSON.stringify(baseGuild.labResearch ?? []) !== JSON.stringify(currGuild.labResearch ?? [])) {
+      changes.push({
+        category: 'guild',
+        label: currGuild.name,
+        detail: `Pal Labor Research updated (${(currGuild.labResearch ?? []).length} nodes)`,
+      });
+    }
+  }
+
+  const collectBases = (world: WorldSaveState) => {
+    const map = new Map<
+      string,
+      { guildId: string; guildName: string; base: WorldSaveState['guilds'][number]['bases'][number] }
+    >();
+    for (const g of world.guilds ?? []) {
+      for (const b of g.bases ?? []) {
+        map.set(b.baseId || b.id, { guildId: g.id, guildName: g.name, base: b });
+      }
+    }
+    return map;
+  };
+
+  const baseBases = collectBases(baseline);
+  const currBases = collectBases(current);
+
+  for (const [bKey, currEntry] of currBases.entries()) {
+    const prevEntry = baseBases.get(bKey);
+    const cb = currEntry.base;
+    if (!prevEntry) {
+      changes.push({
+        category: 'base',
+        label: cb.name,
+        detail: `Base camp placed (${currEntry.guildName})`,
+      });
+      continue;
+    }
+    const pb = prevEntry.base;
+    const notes: string[] = [];
+    if (prevEntry.guildId !== currEntry.guildId) {
+      notes.push(`Guild → ${currEntry.guildName}`);
+    }
+    if (pb.name !== cb.name) {
+      notes.push(`Renamed (${pb.name} → ${cb.name})`);
+    }
+    if (
+      pb.unrealX !== cb.unrealX ||
+      pb.unrealY !== cb.unrealY ||
+      pb.unrealZ !== cb.unrealZ ||
+      pb.coordX !== cb.coordX ||
+      pb.coordY !== cb.coordY
+    ) {
+      notes.push('Relocated on map');
+    }
+    if (pb.level !== cb.level || pb.workerSlots !== cb.workerSlots) {
+      notes.push(`Lv.${cb.level} · ${cb.workerSlots} slots`);
+    }
+    if (JSON.stringify(pb.storageContainers ?? []) !== JSON.stringify(cb.storageContainers ?? [])) {
+      notes.push(`Storage/chests updated (${(cb.storageContainers ?? []).length})`);
+    }
+    if (notes.length > 0) {
+      changes.push({
+        category: 'base',
+        label: cb.name,
+        detail: notes.join(' · '),
+      });
+    }
+  }
+
+  for (const [bKey, prevEntry] of baseBases.entries()) {
+    if (!currBases.has(bKey)) {
+      changes.push({
+        category: 'base',
+        label: prevEntry.base.name,
+        detail: `Base camp removed (${prevEntry.guildName})`,
+      });
+    }
   }
 
   return {

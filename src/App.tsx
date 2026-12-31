@@ -142,12 +142,23 @@ function loadTheme(): 'dark' | 'light' {
   return 'dark';
 }
 
+function extractSessionIdFromSavePath(savePath?: string): string | null {
+  if (!savePath) return null;
+  const match = savePath.match(
+    /palforge-sav-sessions[\\/]+([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})[\\/]/i,
+  );
+  return match ? match[1] : null;
+}
+
 function normalizeWorldState(raw: WorldSaveState): WorldSaveState {
   const pals = Array.isArray(raw.pals) ? raw.pals : [];
   const players = Array.isArray(raw.players) ? raw.players : [];
   const guilds = Array.isArray(raw.guilds) ? raw.guilds : [];
+  const recoveredSessionId = raw.sessionId ?? extractSessionIdFromSavePath(raw.savePath);
   return {
     ...raw,
+    sessionId: recoveredSessionId ?? null,
+    saveOrigin: raw.saveOrigin ?? (recoveredSessionId ? 'upload' : undefined),
     players,
     pals,
     guilds,
@@ -480,10 +491,24 @@ export default function App() {
   const mutateWorld = useCallback(
     (fn: (prev: WorldSaveState) => WorldSaveState) => {
       if (!snapshotRef.current.world) return;
-      commitState((curr) => ({
-        ...curr,
-        world: curr.world ? fn(curr.world) : curr.world,
-      }));
+      commitState((curr) => {
+        if (!curr.world) return curr;
+        const nextWorld = fn(curr.world);
+        return {
+          ...curr,
+          world: {
+            ...nextWorld,
+            sessionId:
+              nextWorld.sessionId ??
+              curr.world.sessionId ??
+              extractSessionIdFromSavePath(nextWorld.savePath || curr.world.savePath) ??
+              null,
+            saveOrigin: nextWorld.saveOrigin ?? curr.world.saveOrigin,
+            backupPath: nextWorld.backupPath ?? curr.world.backupPath,
+            globalStoragePath: nextWorld.globalStoragePath ?? curr.world.globalStoragePath,
+          },
+        };
+      });
     },
     [commitState],
   );
@@ -622,7 +647,12 @@ export default function App() {
         });
         return;
       }
-      const isStandaloneGps = Boolean(data.world.players.length === 0 || (!data.sessionId && data.world.gpsSessionId));
+      const isStandaloneGps = Boolean(!data.sessionId && data.world.gpsSessionId);
+      const targetSection: AppSection = isStandaloneGps
+        ? 'gps'
+        : data.world.players.length === 0
+          ? 'players'
+          : 'editor';
       activateLoadedWorld(
         {
           ...data.world,
@@ -634,7 +664,7 @@ export default function App() {
           saveOrigin: 'upload',
           sessionId: data.sessionId ?? null,
         },
-        isStandaloneGps ? 'gps' : 'editor',
+        targetSection,
       );
       notify(
         `Loaded ${data.world.worldName || files[0].name} (${data.world.pals.length} Pals)${data.backupPath ? ` · Backup saved` : ''}.`,
@@ -713,16 +743,21 @@ export default function App() {
       // ignore
     }
 
-    if (world.sessionId) {
+    const activeSessionId = world.sessionId ?? extractSessionIdFromSavePath(world.savePath);
+    if (activeSessionId) {
       setLoadingLabel(
-        saveMode === 'direct'
+        saveMode === 'direct' && world.saveOrigin === 'folder'
           ? 'Backing up, round-trip verifying & writing save files…'
           : 'Writing patched .sav files with round-trip verification…',
       );
       setLoading(true);
       try {
-        const worldPayload: WorldSaveState = { ...world, experimentalMode };
-        const data = await saveWorldChanges(world.sessionId, worldPayload, {
+        const worldPayload: WorldSaveState = {
+          ...world,
+          sessionId: activeSessionId,
+          experimentalMode,
+        };
+        const data = await saveWorldChanges(activeSessionId, worldPayload, {
           directWrite: saveMode === 'direct',
           autoBackup,
           forceOverwrite: opts?.forceOverwrite,
@@ -731,11 +766,17 @@ export default function App() {
           notify(data.error || 'Failed writing .sav changes.');
           return;
         }
-        const savedSnapshot = data.backupPath ? { ...world, backupPath: data.backupPath } : world;
+        const savedSnapshot: WorldSaveState = {
+          ...world,
+          sessionId: activeSessionId,
+          saveOrigin: world.saveOrigin ?? (data.mode === 'folder' ? 'folder' : 'upload'),
+          backupPath: data.backupPath ?? world.backupPath,
+        };
+        snapshotRef.current = { ...snapshotRef.current, world: savedSnapshot };
         setWorld(savedSnapshot);
         setBaselineWorld(savedSnapshot);
 
-        if (saveMode === 'direct') {
+        if (data.directWritten) {
           notify(
             data.backupPath
               ? `Successfully updated original save files directly on disk (backup: ${data.backupPath}).`
@@ -1668,11 +1709,11 @@ export default function App() {
           learnedSkills: nextLearned,
           level: nextLevel,
           xp: options.maxLevel ? getPalXpForLevel(MAX_LEVEL) : pal.xp,
-          rank: options.maxLevel ? 4 : pal.rank,
+          rank: options.maxLevel || options.maxRankOnly ? 4 : pal.rank,
           maxHp: nextMaxHp,
           hp: options.maxLevel ? nextMaxHp : pal.hp,
           friendship: options.maxBond ? 100 : pal.friendship,
-          ivs: options.maxLevel ? { hp: 100, attack: 100, defense: 100 } : pal.ivs,
+          ivs: options.maxLevel || options.maxIvsOnly ? { hp: 100, attack: 100, defense: 100 } : pal.ivs,
           souls: options.maxLevel
             ? { hp: 20, attack: 20, defense: 20, workSpeed: 20 }
             : pal.souls,
@@ -2615,6 +2656,33 @@ export default function App() {
               }}
             />
           )}
+        </div>
+      ) : world ? (
+        <div className="mx-auto max-w-xl px-4 py-16 text-center">
+          <div className="rounded-xl border border-slate-200 bg-white/95 p-6 shadow-sm dark:border-[#232938] dark:bg-[#11151e]/95">
+            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              No Players Found in Save
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              {world.worldName} loaded without any player records in Players/*.sav or Level.sav. Open Players Manager to create or import a survivor, or inspect Guilds &amp; 3D Map directly.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveSection('players')}
+                className="inline-flex h-8 items-center rounded-md bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-500"
+              >
+                Open Players Manager
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSection('map')}
+                className="inline-flex h-8 items-center rounded-md border border-slate-300 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#2c3448] dark:text-slate-200 dark:hover:bg-[#181e2d]"
+              >
+                Open 3D Map
+              </button>
+            </div>
+          </div>
         </div>
       ) : (
         <NoSaveLoadedView

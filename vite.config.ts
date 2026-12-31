@@ -25,11 +25,6 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          // Strip chat attachment media from production dist/ so desktop builds stay compact
-          const distAiStudio = path.resolve(distDir, 'assets', 'aistudio');
-          if (fs.existsSync(distAiStudio)) {
-            fs.rmSync(distAiStudio, {recursive: true, force: true});
-          }
         },
       },
     ],

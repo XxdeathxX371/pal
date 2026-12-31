@@ -99,13 +99,15 @@ export function BlueprintModal({
         items?: { slotIndex: number; itemId: string; quantity: number }[];
       }>;
     }> = [];
+    let runningBaseIndex = 0;
     for (const g of world?.guilds ?? []) {
-      (g.bases ?? []).forEach((b, idx) => {
+      for (const b of g.bases ?? []) {
+        runningBaseIndex += 1;
         out.push({
           guildId: g.id,
           guildName: g.name,
           baseId: b.baseId || b.id,
-          baseIndex: idx + 1,
+          baseIndex: runningBaseIndex,
           name: b.name,
           origin: {
             x: b.unrealX ?? b.coordX * 100,
@@ -123,7 +125,7 @@ export function BlueprintModal({
             })),
           })),
         });
-      });
+      }
     }
     return out;
   }, [world]);
@@ -221,11 +223,16 @@ export function BlueprintModal({
         if (!sanitized.ok) throw new Error(sanitized.error);
         baseBp = sanitized.blueprint;
       } else {
-        baseBp = buildBlueprintFromGuildBase(
-          targetName,
-          selectedSourceBase.origin,
-          selectedSourceBase.storageContainers,
-        );
+        baseBp = {
+          ...buildBlueprintFromGuildBase(
+            targetName,
+            selectedSourceBase.origin,
+            selectedSourceBase.storageContainers,
+          ),
+          isSyntheticFallback: true,
+          extractionWarning:
+            'Offline preview only — load a save folder on the server to extract real base structures.',
+        };
       }
 
       if (world) {
@@ -241,7 +248,12 @@ export function BlueprintModal({
       baseBp.author = bpAuthor.trim() || 'PalForge';
       const filtered = filterBlueprintForCopy(baseBp, copyOptions, copyPreset);
       setExportedBp(filtered);
-      onNotify(`Exported blueprint "${filtered.blueprintName}" (${copyPreset}).`);
+      if (filtered.isSyntheticFallback) {
+        setExportErr(filtered.extractionWarning ?? 'Preview-only export without live structures.');
+        onNotify(filtered.extractionWarning ?? 'Preview-only export created.');
+      } else {
+        onNotify(`Exported blueprint "${filtered.blueprintName}" (${copyPreset}).`);
+      }
     } catch (err) {
       setExportErr(err instanceof Error ? err.message : 'Blueprint export failed.');
     } finally {
@@ -299,11 +311,20 @@ export function BlueprintModal({
           nudgeY,
           nudgeZ,
           buildOptions: buildOptions as unknown as Record<string, unknown>,
+          world,
         });
         if (!res.ok) {
           throw new Error(res.error);
         }
-        const baseWorld = res.world ?? world;
+        const baseWorld: WorldSaveState = res.world
+          ? {
+              ...res.world,
+              sessionId: res.world.sessionId ?? world.sessionId,
+              saveOrigin: res.world.saveOrigin ?? world.saveOrigin,
+              backupPath: res.world.backupPath ?? world.backupPath,
+              globalStoragePath: res.world.globalStoragePath ?? world.globalStoragePath,
+            }
+          : world;
         const applied = applyBlueprintExtrasToWorld(baseWorld, filteredBp, buildOptions, {
           guildId: selectedTargetBase.guildId,
           baseIndex: selectedTargetBase.baseIndex,

@@ -20,8 +20,18 @@ _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 VENDOR_DIR = os.path.join(SCRIPT_DIR, "vendor")
-if not getattr(sys, "frozen", False) and os.path.isdir(VENDOR_DIR) and VENDOR_DIR not in sys.path:
-    sys.path.append(VENDOR_DIR)
+if not getattr(sys, "frozen", False) and os.path.isdir(VENDOR_DIR):
+    while VENDOR_DIR in sys.path:
+        sys.path.remove(VENDOR_DIR)
+    sys.path.insert(0, VENDOR_DIR)
+
+for _stream_name in ("stdout", "stderr"):
+    _stream = getattr(sys, _stream_name, None)
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
 
 ZERO_GUID = "00000000-0000-0000-0000-000000000000"
 
@@ -136,6 +146,12 @@ def _import_oodle_module() -> Tuple[Any, Optional[str]]:
             except Exception:
                 continue
     _CACHED_OODLE = (None, None)
+    if sys.platform != "linux":
+        print(
+            "[PalForge] pyooz/libpalooz not found. For PlM (Oodle) compressed saves on "
+            f"{sys.platform}, run: pip install pyooz",
+            file=sys.stderr,
+        )
     return _CACHED_OODLE
 
 
@@ -190,6 +206,9 @@ def check_dependencies() -> Dict[str, Any]:
         from palworld_save_tools.gvas import GvasFile  # noqa: F401
         from palworld_save_tools.palsav import decompress_sav_to_gvas, compress_gvas_to_sav  # noqa: F401
 
+        st_file = os.path.abspath(getattr(palworld_save_tools, "__file__", "") or "")
+        st_source = "bundled" if os.path.isdir(VENDOR_DIR) and st_file.startswith(os.path.abspath(VENDOR_DIR)) else "system"
+
         supported = ["PlZ", "0x30", "JSON"]
         if oodle_available:
             supported.insert(0, "PlM")
@@ -198,21 +217,24 @@ def check_dependencies() -> Dict[str, Any]:
             "ok": True,
             "pythonVersion": py_ver,
             "saveToolsAvailable": True,
+            "saveToolsSource": st_source,
+            "saveToolsPath": st_file,
             "oodleAvailable": oodle_available,
             "oodleProvider": oodle_provider,
             "supportedFormats": supported,
-            "installHint": None if oodle_available else "Build palooz (PalworldSaveTools) on a local host to open PlM Oodle saves directly, or convert PlM to PlZ zlib.",
+            "installHint": None if oodle_available else "Build or install pyooz on Windows/macOS to open PlM Oodle saves directly, or convert PlM to PlZ zlib.",
         }
     except Exception as exc:
         return {
             "ok": True,
             "pythonVersion": py_ver,
             "saveToolsAvailable": False,
+            "saveToolsSource": "missing",
             "oodleAvailable": oodle_available,
             "oodleProvider": oodle_provider,
             "supportedFormats": ["JSON"],
             "error": str(exc),
-            "installHint": "pip install palworld-save-tools",
+            "installHint": "Verify python/vendor/palworld_save_tools exists inside the PalForge folder.",
         }
 
 
@@ -1785,7 +1807,6 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
 
     # Index MapObjectSaveData storage containers grouped by base_camp_id_belong_to
     base_storage_map: Dict[str, List[Dict[str, Any]]] = {}
-    ignored_storage_keys = {"none", "empty", "treasurebox", "palegg", "commondropitem"}
     for mo in _get_array_values(wsd.get("MapObjectSaveData")):
         if not isinstance(mo, dict):
             continue
@@ -1796,14 +1817,14 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
         if not isinstance(model, dict):
             continue
         model_val = model.get("value", {}) if isinstance(model.get("value"), dict) else model
-        model_rd = _val(model_val.get("RawData"), {}) if isinstance(model_val, dict) else {}
+        model_rd = _decode_map_model_raw(_val(model_val.get("RawData"), None) if isinstance(model_val, dict) else None)
         if not isinstance(model_rd, dict):
             continue
         base_uuid = _uuid_str(model_rd.get("base_camp_id_belong_to"))
         if not base_uuid or base_uuid == ZERO_GUID:
             continue
         obj_id = str(model_rd.get("map_object_id") or _val(mo_val.get("MapObjectId")) or "Storage").strip()
-        if obj_id.lower() in ignored_storage_keys:
+        if _is_non_base_world_object(obj_id):
             continue
         concrete = mo_val.get("ConcreteModel")
         if not isinstance(concrete, dict):
@@ -1817,7 +1838,7 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
             if "itemcontainer" not in mkey.lower():
                 continue
             m_val = me.get("value", {}) if isinstance(me.get("value"), dict) else {}
-            m_rd = _val(m_val.get("RawData"), {}) if isinstance(m_val, dict) else {}
+            m_rd = _decode_module_raw(mkey, _val(m_val.get("RawData"), None) if isinstance(m_val, dict) else None)
             if not isinstance(m_rd, dict):
                 continue
             scid = _uuid_str(m_rd.get("target_container_id"))
@@ -1833,6 +1854,7 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
 
     # Parse ALL Base Camps (strict English sanitization, no CJK template leaks)
     base_container_to_index: Dict[str, int] = {}
+    base_worker_cids_by_bid: Dict[str, str] = {}
     base_camps = _get_array_values(wsd.get("BaseCampSaveData"))
     base_entries = []
     guild_base_map: Dict[str, List[Dict[str, Any]]] = {}
@@ -1841,11 +1863,11 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
             continue
         bc_key_uid = _uuid_str(bc.get("key"))
         bc_val = bc.get("value", {})
-        raw_bc = _val(bc_val.get("RawData"), {})
+        raw_bc = _decode_base_camp_raw(_val(bc_val.get("RawData"), {})) or {}
         raw_name = (raw_bc.get("name") if isinstance(raw_bc, dict) else None) or ""
         bc_name = _sanitize_base_name(raw_name, idx)
         bc_id_uid = bc_key_uid or (_uuid_str(raw_bc.get("id")) if isinstance(raw_bc, dict) else "")
-        trans = raw_bc.get("transform", {}).get("translation", {}) if isinstance(raw_bc, dict) else {}
+        trans = raw_bc.get("transform", {}).get("translation", {}) if isinstance(raw_bc, dict) and isinstance(raw_bc.get("transform"), dict) else {}
         unreal_x = float(trans.get("x", 0.0) or 0.0)
         unreal_y = float(trans.get("y", 0.0) or 0.0)
         unreal_z = float(trans.get("z", 0.0) or 0.0)
@@ -1854,13 +1876,14 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
         map_x = round((unreal_y - 157664.0) / 459.0)
         map_y = round((unreal_x + 123888.0) / 459.0)
         group_owner_id = _uuid_str(raw_bc.get("group_id_belong_to")) if isinstance(raw_bc, dict) else ""
-        worker_cid = _uuid_str(
-            _val(bc_val.get("WorkerDirector", {}).get("value", {}).get("RawData", {}), {}).get("container_id")
+        wd_decoded = _decode_worker_director_raw(
+            _val(bc_val.get("WorkerDirector", {}).get("value", {}).get("RawData"), {})
             if isinstance(bc_val.get("WorkerDirector"), dict)
             else None
         )
-        if worker_cid:
-            base_container_to_index[worker_cid] = idx + 1
+        worker_cid = _uuid_str(wd_decoded.get("container_id")) if isinstance(wd_decoded, dict) else ""
+        if worker_cid and bc_id_uid:
+            base_worker_cids_by_bid[bc_id_uid] = worker_cid
         worker_slots = max(20, container_slot_nums.get(worker_cid, 20)) if worker_cid else 20
         owner_guild = next((gr for gr in guild_records if gr.get("groupId") == group_owner_id), None)
         bc_level = int(owner_guild.get("base_camp_level") or 25) if owner_guild else 25
@@ -1941,6 +1964,20 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
             "bases": base_entries,
         })
 
+    flat_base_num = 0
+    for g_out in guilds_out:
+        for b_out in g_out.get("bases") or []:
+            flat_base_num += 1
+            bid = str(b_out.get("baseId") or "")
+            wcid = base_worker_cids_by_bid.get(bid, "")
+            if wcid and wcid not in base_container_to_index:
+                base_container_to_index[wcid] = flat_base_num
+    for b_entry in base_entries:
+        wcid = base_worker_cids_by_bid.get(str(b_entry.get("baseId") or ""), "")
+        if wcid and wcid not in base_container_to_index:
+            flat_base_num += 1
+            base_container_to_index[wcid] = flat_base_num
+
     # Index CharacterSaveParameterMap
     char_map = _get_array_values(wsd.get("CharacterSaveParameterMap"))
     char_by_uid: Dict[str, Dict[str, Any]] = {}
@@ -1950,7 +1987,8 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
             continue
         inst_id = _uuid_str(entry.get("key", {}).get("InstanceId"))
         p_uid_key = _uuid_str(entry.get("key", {}).get("PlayerUId"))
-        val = entry.get("value", {}).get("RawData", {}).get("value", {})
+        raw_node = entry.get("value", {}).get("RawData", {}).get("value", {})
+        val = _decode_character_raw(raw_node) if isinstance(raw_node, dict) and "object" not in raw_node else raw_node
         if inst_id and isinstance(val, dict):
             char_by_uid[inst_id] = val
             sp = val.get("object", {}).get("SaveParameter", {}).get("value", {})
@@ -2402,41 +2440,19 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
             "upload the full save folder or Players/*.sav for exact Technology and Effigy bindings."
         )
 
+    raw_fallbacks = _collect_raw_fallbacks(wsd)
     if not players_out:
-        players_out.append({
-            "id": "player-1",
-            "name": "Save Owner",
-            "playerUid": "00000000-0000-0000-0000-000000000001",
-            "guildId": guilds_out[0]["id"],
-            "level": 1,
-            "xp": 0,
-            "xpNext": 50,
-            "hp": 500,
-            "maxHp": 500,
-            "stamina": 100,
-            "maxStamina": 100,
-            "hunger": 100,
-            "maxHunger": 100,
-            "stats": {
-                "hp": 500, "attack": 100, "stamina": 100, "carryWeight": 300,
-                "workSpeed": 100, "defense": 100, "elixirsHp": 0, "elixirsAtk": 0,
-                "elixirsStam": 0, "elixirsWeight": 0, "elixirsWork": 0,
-            },
-            "techPoints": 0,
-            "ancientTechPoints": 0,
-            "lastActive": time.strftime("%Y-%m-%d %H:%M"),
-            "inventory": [],
-            "keyItems": [],
-            "equipment": {
-                "weapons": [None, None, None, None],
-                "accessories": [None, None, None, None],
-                "food": [None, None, None, None, None],
-                "head": None, "body": None, "shield": None, "glider": None, "sphereModule": None,
-            },
-            "unlockedTechIds": [],
-            "effigies": {},
-            "completedMissionIds": [],
-        })
+        player_file_errors = [fd for fd in file_diagnostics if fd.get("status") == "error" and "Players/" in str(fd.get("relativePath") or "")]
+        if player_file_errors or raw_fallbacks:
+            raise SaveFormatError(
+                "PLAYER_PARSE_FAILED",
+                "Failed to decode player/character records in this save. Check Python environment and save integrity.",
+                {
+                    "playerFileErrors": player_file_errors[:5],
+                    "rawFallbacks": raw_fallbacks[:10],
+                },
+            )
+        warnings.append("No player characters were found in Players/*.sav or Level.sav yet.")
 
     # Sort players so active/admin or highest-level player appears first
     players_out.sort(
@@ -2447,7 +2463,7 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
         )
     )
 
-    default_owner = players_out[0]["id"]
+    default_owner = players_out[0]["id"] if players_out else ZERO_GUID
     pals_out: List[Dict[str, Any]] = []
     orphan_pals_count = 0
     seen_pal_keys: set[Tuple[str, str]] = set()
@@ -2551,9 +2567,10 @@ def _parse_world_folder(save_dir: str, platform: str = "steam", gps_override: Op
             file_diagnostics.append(err_diag)
             warnings.append(f"Failed parsing GlobalPalStorage.sav: {exc}")
 
-    raw_fallbacks = _collect_raw_fallbacks(wsd)
     if raw_fallbacks:
         warnings.extend(f"Raw fallback property: {r}" for r in raw_fallbacks[:10])
+        if any("CharacterSaveParameterMap" in r for r in raw_fallbacks):
+            warnings.insert(0, "CharacterSaveParameterMap had raw fallback entries — some player stats or Level.sav Pals may be incomplete.")
 
     # Build container GUID + slot count audit list
     player_party_by_owner = {owner: cid for cid, owner in party_container_ids.items()}
@@ -3301,20 +3318,39 @@ def _save_world_folder(save_dir: str, out_dir: str, payload: Dict[str, Any]):
         char_containers_by_player[player_uid] = char_cids
         player_gvas_list.append((pf, pgvas, p_save_type, player_uid, inst_uid, char_cids, item_cids))
 
-    # Map ALL BaseCamp worker container IDs
+    # Map ALL BaseCamp worker container IDs (matching flattened guilds_payload order when provided)
+    guilds_payload = world_data.get("guilds") or []
     base_index_to_cid: Dict[int, str] = {}
+    preallocated_base_worker_cids: Dict[str, str] = {}
+    existing_worker_cids_by_bid: Dict[str, str] = {}
     base_camps = _get_array_values(wsd.get("BaseCampSaveData"))
     for idx, bc in enumerate(base_camps):
         if not isinstance(bc, dict):
             continue
         bc_val = bc.get("value", {})
-        worker_cid = _uuid_str(
-            _val(bc_val.get("WorkerDirector", {}).get("value", {}).get("RawData", {}), {}).get("container_id")
+        bc_id_low = _uuid_str(bc.get("key")).lower()
+        wd_decoded = _decode_worker_director_raw(
+            _val(bc_val.get("WorkerDirector", {}).get("value", {}).get("RawData"), {})
             if isinstance(bc_val.get("WorkerDirector"), dict)
             else None
         )
-        if worker_cid:
+        worker_cid = _uuid_str(wd_decoded.get("container_id")) if isinstance(wd_decoded, dict) else ""
+        if bc_id_low and worker_cid:
+            existing_worker_cids_by_bid[bc_id_low] = worker_cid
+        if not guilds_payload and worker_cid:
             base_index_to_cid[idx + 1] = worker_cid
+    if guilds_payload:
+        flat_idx = 0
+        for g in guilds_payload:
+            for b in g.get("bases") or []:
+                flat_idx += 1
+                bid_low = _normalize_uid(str(b.get("baseId") or ""))
+                wcid = existing_worker_cids_by_bid.get(bid_low, "")
+                if not wcid and bid_low:
+                    wcid = preallocated_base_worker_cids.get(bid_low) or str(uuid.uuid4()).lower()
+                    preallocated_base_worker_cids[bid_low] = wcid
+                if wcid:
+                    base_index_to_cid[flat_idx] = wcid
 
     # Index ItemContainerSaveData & update player inventory/equipment
     item_containers_raw = _get_array_values(wsd.get("ItemContainerSaveData"))
@@ -3864,8 +3900,7 @@ def _save_world_folder(save_dir: str, out_dir: str, payload: Dict[str, Any]):
                 "type": "ArrayProperty",
             }
 
-    # Persist Guild & BaseCamp edits (guild name, leader, members, bases, deletions, guild chest, lab research, base storage)
-    guilds_payload = world_data.get("guilds") or []
+    # Persist Guild & BaseCamp edits (guild name, leader, members, bases, moves, deletions, guild chest, lab research, base storage)
     if guilds_payload:
         guild_by_gid = {str(g.get("id") or "").lower(): g for g in guilds_payload if g.get("id")}
         base_updates_by_id: Dict[str, Dict[str, Any]] = {}
@@ -3885,6 +3920,10 @@ def _save_world_folder(save_dir: str, out_dir: str, payload: Dict[str, Any]):
                     scid = str(sc.get("id") or "")
                     if scid and scid in item_containers and isinstance(sc.get("slots"), list):
                         _write_item_container(item_containers, scid, sc.get("slots") or [])
+                        if sc.get("slotCount") is not None:
+                            sc_entry = item_containers[scid]
+                            if isinstance(sc_entry.get("value"), dict):
+                                _set_prop(sc_entry["value"], "SlotNum", "IntProperty", max(1, int(sc.get("slotCount") or 24)))
 
         # Update GroupSaveDataMap (guild_name, base_camp_level, admin_player_uid, players, base_ids) + delete removed guilds + create split guilds
         group_map_prop = wsd.get("GroupSaveDataMap")
@@ -4017,11 +4056,13 @@ def _save_world_folder(save_dir: str, out_dir: str, payload: Dict[str, Any]):
 
         _set_struct_array_values(group_map_prop, kept_groups)
 
-        # Update / delete BaseCampSaveData entries & prune MapObjectSaveData for deleted bases
+        # Update / move / delete BaseCampSaveData entries & shift/prune MapObjectSaveData for moved/deleted bases
         bc_prop = wsd.get("BaseCampSaveData")
         bc_list = _get_array_values(bc_prop)
         deleted_base_ids: set[str] = set()
         deleted_worker_cids: set[str] = set()
+        moved_base_deltas: Dict[str, Tuple[float, float, float]] = {}
+        moved_base_owners: Dict[str, str] = {}
         kept_bases: List[Dict[str, Any]] = []
         existing_base_ids: set[str] = set()
         base_template = None
@@ -4032,30 +4073,61 @@ def _save_world_folder(save_dir: str, out_dir: str, payload: Dict[str, Any]):
             if base_template is None:
                 base_template = copy.deepcopy(bc)
             bc_id = _uuid_str(bc.get("key")).lower()
+            bc_clean = bc_id.replace("-", "")
             existing_base_ids.add(bc_id)
             b_upd = base_updates_by_id.get(bc_id)
             if not b_upd:
                 deleted_base_ids.add(bc_id)
-                wd_rd = _val((bc.get("value") or {}).get("WorkerDirector", {}).get("value", {}).get("RawData"), None)
-                w_cid = _uuid_str(wd_rd.get("container_id")) if isinstance(wd_rd, dict) else ""
+                wd_decoded = _decode_worker_director_raw(
+                    _val((bc.get("value") or {}).get("WorkerDirector", {}).get("value", {}).get("RawData"), None)
+                )
+                w_cid = _uuid_str(wd_decoded.get("container_id")) if isinstance(wd_decoded, dict) else ""
                 if w_cid:
                     deleted_worker_cids.add(w_cid)
                 continue
             bc_val = bc.get("value", {})
-            raw_bc = _val(bc_val.get("RawData"), None)
+            raw_bc_prop = bc_val.get("RawData") if isinstance(bc_val, dict) else None
+            raw_bc = _decode_base_camp_raw(_val(raw_bc_prop, None))
             if isinstance(raw_bc, dict):
-                if isinstance(b_upd.get("name"), str):
-                    raw_bc["name"] = b_upd["name"]
-                if b_upd.get("unrealX") is not None and b_upd.get("unrealY") is not None:
-                    tf = raw_bc.get("transform")
-                    if isinstance(tf, dict) and isinstance(tf.get("translation"), dict):
-                        tf["translation"]["x"] = float(b_upd["unrealX"])
-                        tf["translation"]["y"] = float(b_upd["unrealY"])
-                        if b_upd.get("unrealZ") is not None:
-                            tf["translation"]["z"] = float(b_upd["unrealZ"])
+                if isinstance(b_upd.get("name"), str) and b_upd["name"].strip():
+                    raw_bc["name"] = b_upd["name"].strip()
                 owner_gid = base_owner_guild_by_id.get(bc_id)
                 if owner_gid and _normalize_uid(owner_gid):
                     raw_bc["group_id_belong_to"] = _to_guid(_normalize_uid(owner_gid))
+                    moved_base_owners[bc_clean] = _normalize_uid(owner_gid)
+                if b_upd.get("unrealX") is not None and b_upd.get("unrealY") is not None:
+                    tf = raw_bc.get("transform")
+                    if isinstance(tf, dict) and isinstance(tf.get("translation"), dict):
+                        old_x = float(tf["translation"].get("x", 0.0) or 0.0)
+                        old_y = float(tf["translation"].get("y", 0.0) or 0.0)
+                        old_z = float(tf["translation"].get("z", 0.0) or 0.0)
+                        new_x = float(b_upd["unrealX"])
+                        new_y = float(b_upd["unrealY"])
+                        new_z = float(b_upd["unrealZ"]) if b_upd.get("unrealZ") is not None else old_z
+                        dx = new_x - old_x
+                        dy = new_y - old_y
+                        dz = new_z - old_z
+                        tf["translation"]["x"] = new_x
+                        tf["translation"]["y"] = new_y
+                        if b_upd.get("unrealZ") is not None:
+                            tf["translation"]["z"] = new_z
+                        if abs(dx) > 0.5 or abs(dy) > 0.5 or abs(dz) > 0.5:
+                            moved_base_deltas[bc_clean] = (dx, dy, dz)
+                            wd_wrap = (bc_val.get("WorkerDirector") or {}).get("value", {}) if isinstance(bc_val, dict) else {}
+                            wd_prop = wd_wrap.get("RawData") if isinstance(wd_wrap, dict) else None
+                            wd_dec = _decode_worker_director_raw(_val(wd_prop, None))
+                            if isinstance(wd_dec, dict) and isinstance(wd_dec.get("spawn_transform"), dict):
+                                st_tr = wd_dec["spawn_transform"].get("translation")
+                                if isinstance(st_tr, dict):
+                                    st_tr["x"] = float(st_tr.get("x", old_x) or 0.0) + dx
+                                    st_tr["y"] = float(st_tr.get("y", old_y) or 0.0) + dy
+                                    st_tr["z"] = float(st_tr.get("z", old_z) or 0.0) + dz
+                                    if not wd_dec.get("__is_decoded_dict") and isinstance(wd_prop, dict):
+                                        wd_prop["value"] = {"values": tuple(_encode_worker_director_raw(wd_dec))}
+                if raw_bc.get("__is_decoded_dict") is False and isinstance(raw_bc_prop, dict):
+                    raw_bc_prop["value"] = {"values": tuple(_encode_base_camp_raw(raw_bc))}
+                elif raw_bc.get("__is_decoded_dict") and isinstance(raw_bc_prop, dict) and isinstance(raw_bc_prop.get("value"), dict):
+                    raw_bc_prop["value"].update({k: v for k, v in raw_bc.items() if not k.startswith("__")})
             kept_bases.append(bc)
 
         if base_template is not None:
@@ -4066,7 +4138,8 @@ def _save_world_folder(save_dir: str, out_dir: str, payload: Dict[str, Any]):
                 norm_bid = _normalize_uid(bid_low)
                 new_bc["key"] = _to_guid(norm_bid)
                 nb_val = new_bc.get("value", {})
-                raw_bc = _val(nb_val.get("RawData"), None)
+                raw_bc_prop = nb_val.get("RawData") if isinstance(nb_val, dict) else None
+                raw_bc = _decode_base_camp_raw(_val(raw_bc_prop, None))
                 if isinstance(raw_bc, dict):
                     raw_bc["id"] = _to_guid(norm_bid)
                     raw_bc["name"] = str(b_upd.get("name") or "New Base")
@@ -4076,28 +4149,43 @@ def _save_world_folder(save_dir: str, out_dir: str, payload: Dict[str, Any]):
                     tf = raw_bc.get("transform")
                     if isinstance(tf, dict) and isinstance(tf.get("translation"), dict) and b_upd.get("unrealX") is not None:
                         tf["translation"]["x"] = float(b_upd["unrealX"])
-                        tf["translation"]["y"] = float(b_upd["unrealY"] or 0.0)
-                        tf["translation"]["z"] = float(b_upd["unrealZ"] or 0.0)
-                wd_rd = _val((nb_val.get("WorkerDirector") or {}).get("value", {}).get("RawData"), None)
+                        tf["translation"]["y"] = float(b_upd.get("unrealY") or 0.0)
+                        tf["translation"]["z"] = float(b_upd.get("unrealZ") or 0.0)
+                    if raw_bc.get("__is_decoded_dict") is False and isinstance(raw_bc_prop, dict):
+                        raw_bc_prop["value"] = {"values": tuple(_encode_base_camp_raw(raw_bc))}
+                    elif raw_bc.get("__is_decoded_dict") and isinstance(raw_bc_prop, dict) and isinstance(raw_bc_prop.get("value"), dict):
+                        raw_bc_prop["value"].update({k: v for k, v in raw_bc.items() if not k.startswith("__")})
+                wd_wrap = (nb_val.get("WorkerDirector") or {}).get("value", {}) if isinstance(nb_val, dict) else {}
+                wd_prop = wd_wrap.get("RawData") if isinstance(wd_wrap, dict) else None
+                wd_rd = _decode_worker_director_raw(_val(wd_prop, None))
                 if isinstance(wd_rd, dict):
-                    new_wcid = str(uuid.uuid4())
+                    new_wcid = preallocated_base_worker_cids.get(norm_bid) or str(uuid.uuid4())
                     wd_rd["id"] = _to_guid(str(uuid.uuid4()))
                     wd_rd["container_id"] = _to_guid(new_wcid)
+                    if isinstance(wd_rd.get("spawn_transform"), dict) and isinstance(wd_rd["spawn_transform"].get("translation"), dict) and b_upd.get("unrealX") is not None:
+                        wd_rd["spawn_transform"]["translation"]["x"] = float(b_upd["unrealX"])
+                        wd_rd["spawn_transform"]["translation"]["y"] = float(b_upd["unrealY"] or 0.0)
+                        wd_rd["spawn_transform"]["translation"]["z"] = float(b_upd["unrealZ"] or 0.0)
+                    if wd_rd.get("__is_decoded_dict") is False and isinstance(wd_prop, dict):
+                        wd_prop["value"] = {"values": tuple(_encode_worker_director_raw(wd_rd))}
+                    elif wd_rd.get("__is_decoded_dict") and isinstance(wd_prop, dict) and isinstance(wd_prop.get("value"), dict):
+                        wd_prop["value"].update({k: v for k, v in wd_rd.items() if not k.startswith("__")})
                     cc_prop = wsd.get("CharacterContainerSaveData")
                     cc_list = _get_array_values(cc_prop)
-                    tmpl_cc = next((ce for ce in cc_list if isinstance(ce, dict)), None)
-                    if tmpl_cc is not None:
-                        new_cc = copy.deepcopy(tmpl_cc)
-                        new_cc["key"]["ID"]["value"] = _to_guid(new_wcid)
-                        _set_prop(new_cc["value"], "SlotNum", "IntProperty", max(15, int(b_upd.get("workerSlots") or 20)))
-                        _set_struct_array_values(new_cc["value"].get("Slots"), [])
-                        cc_list.append(new_cc)
-                        _set_struct_array_values(cc_prop, cc_list)
+                    if not any(isinstance(ce, dict) and _uuid_str(ce.get("key", {}).get("ID")).lower() == new_wcid.lower() for ce in cc_list):
+                        tmpl_cc = next((ce for ce in cc_list if isinstance(ce, dict)), None)
+                        if tmpl_cc is not None:
+                            new_cc = copy.deepcopy(tmpl_cc)
+                            new_cc["key"]["ID"]["value"] = _to_guid(new_wcid)
+                            _set_prop(new_cc["value"], "SlotNum", "IntProperty", max(15, int(b_upd.get("workerSlots") or 20)))
+                            _set_struct_array_values(new_cc["value"].get("Slots"), [])
+                            cc_list.append(new_cc)
+                            _set_struct_array_values(cc_prop, cc_list)
                 kept_bases.append(new_bc)
 
         _set_struct_array_values(bc_prop, kept_bases)
 
-        if deleted_base_ids:
+        if deleted_base_ids or moved_base_deltas or moved_base_owners:
             mo_prop = wsd.get("MapObjectSaveData")
             mo_list = _get_array_values(mo_prop)
             kept_mos = []
@@ -4106,10 +4194,30 @@ def _save_world_folder(save_dir: str, out_dir: str, payload: Dict[str, Any]):
                     kept_mos.append(mo)
                     continue
                 mo_val = mo.get("value", {}) if isinstance(mo.get("value"), dict) else mo
-                model_rd = _val(((mo_val.get("Model") or {}).get("value") or {}).get("RawData"), {}) if isinstance(mo_val, dict) else {}
+                model = mo_val.get("Model") if isinstance(mo_val, dict) else None
+                model_val = model.get("value", {}) if isinstance(model, dict) and isinstance(model.get("value"), dict) else (model if isinstance(model, dict) else {})
+                raw_prop = model_val.get("RawData") if isinstance(model_val, dict) else None
+                model_rd = _decode_map_model_raw(_val(raw_prop, None) if isinstance(model_val, dict) else None)
                 mo_base = _uuid_str(model_rd.get("base_camp_id_belong_to")).lower() if isinstance(model_rd, dict) else ""
+                mo_base_clean = mo_base.replace("-", "")
                 if mo_base and mo_base in deleted_base_ids:
                     continue
+                if isinstance(model_rd, dict) and mo_base_clean:
+                    dirty_mo = False
+                    if mo_base_clean in moved_base_deltas:
+                        dx, dy, dz = moved_base_deltas[mo_base_clean]
+                        if _shift_map_object_transform(model_rd, dx, dy, dz):
+                            dirty_mo = True
+                    if mo_base_clean in moved_base_owners:
+                        desired_gid = moved_base_owners[mo_base_clean]
+                        if _uuid_str(model_rd.get("group_id_belong_to")).lower() != desired_gid:
+                            model_rd["group_id_belong_to"] = _to_guid(desired_gid)
+                            dirty_mo = True
+                    if dirty_mo and isinstance(raw_prop, dict):
+                        if not model_rd.get("__is_decoded_dict"):
+                            raw_prop["value"] = {"values": tuple(_encode_map_model_raw(model_rd))}
+                        elif isinstance(raw_prop.get("value"), dict):
+                            raw_prop["value"].update({k: v for k, v in model_rd.items() if not k.startswith("__")})
                 kept_mos.append(mo)
             _set_struct_array_values(mo_prop, kept_mos)
             if deleted_worker_cids:
@@ -4822,6 +4930,60 @@ def _quat_to_yaw_deg(rot: Dict[str, Any]) -> float:
     return round(math.degrees(math.atan2(siny_cosp, cosy_cosp)) % 360.0, 2)
 
 
+def _quat_to_euler_deg(rot: Dict[str, Any]) -> Tuple[float, float, float]:
+    """Return (roll, pitch, yaw) in degrees from an Unreal quaternion dict."""
+    import math
+    if not isinstance(rot, dict):
+        return 0.0, 0.0, 0.0
+    x = float(rot.get("x", 0.0) or 0.0)
+    y = float(rot.get("y", 0.0) or 0.0)
+    z = float(rot.get("z", 0.0) or 0.0)
+    w = float(rot.get("w", 1.0) or 1.0)
+    # Roll (X-axis)
+    sinr_cosp = 2.0 * (w * x + y * z)
+    cosr_cosp = 1.0 - 2.0 * (x * x + y * y)
+    roll = math.degrees(math.atan2(sinr_cosp, cosr_cosp))
+    # Pitch (Y-axis)
+    sinp = 2.0 * (w * y - z * x)
+    if abs(sinp) >= 1.0:
+        pitch = math.copysign(90.0, sinp)
+    else:
+        pitch = math.degrees(math.asin(sinp))
+    # Yaw (Z-axis)
+    siny_cosp = 2.0 * (w * z + x * y)
+    cosy_cosp = 1.0 - 2.0 * (y * y + z * z)
+    yaw = math.degrees(math.atan2(siny_cosp, cosy_cosp))
+    return round(roll, 2), round(pitch, 2), round(yaw % 360.0, 2)
+
+
+def _euler_to_quat(roll_deg: float, pitch_deg: float, yaw_deg: float) -> Dict[str, float]:
+    import math
+    cr = math.cos(math.radians(roll_deg) * 0.5)
+    sr = math.sin(math.radians(roll_deg) * 0.5)
+    cp = math.cos(math.radians(pitch_deg) * 0.5)
+    sp = math.sin(math.radians(pitch_deg) * 0.5)
+    cy = math.cos(math.radians(yaw_deg) * 0.5)
+    sy = math.sin(math.radians(yaw_deg) * 0.5)
+    return {
+        "x": sr * cp * cy - cr * sp * sy,
+        "y": cr * sp * cy + sr * cp * sy,
+        "z": cr * cp * sy - sr * sp * cy,
+        "w": cr * cp * cy + sr * sp * sy,
+    }
+
+
+def _extract_scale_dict(tf: Any) -> Dict[str, float]:
+    if not isinstance(tf, dict):
+        return {"x": 1.0, "y": 1.0, "z": 1.0}
+    raw_scale = tf.get("scale3d") if isinstance(tf.get("scale3d"), dict) else tf.get("scale")
+    if not isinstance(raw_scale, dict):
+        return {"x": 1.0, "y": 1.0, "z": 1.0}
+    sx = float(raw_scale.get("x", 1.0) or 1.0)
+    sy = float(raw_scale.get("y", 1.0) or 1.0)
+    sz = float(raw_scale.get("z", 1.0) or 1.0)
+    return {"x": round(sx, 3), "y": round(sy, 3), "z": round(sz, 3)}
+
+
 def _rotate_xy_deg(lx: float, ly: float, yaw_deg: float) -> Tuple[float, float]:
     import math
     rad = math.radians(yaw_deg)
@@ -4834,6 +4996,456 @@ def _apply_yaw_to_quat(rot: Dict[str, Any], delta_yaw_deg: float) -> Dict[str, f
     base_yaw = _quat_to_yaw_deg(rot)
     half = math.radians((base_yaw + delta_yaw_deg) * 0.5)
     return {"x": 0.0, "y": 0.0, "z": math.sin(half), "w": math.cos(half)}
+
+
+_NON_BASE_OBJECT_PREFIXES = (
+    "none",
+    "empty",
+    "damagablerock",
+    "treasurebox",
+    "palegg",
+    "commondropitem",
+    "droppedcharacter",
+    "dropitem",
+    "pickupitem",
+    "fasttravelpoint",
+    "skillfruit_",
+    "deathpenaltychest",
+    "dungeonportal",
+    "campenemy",
+)
+
+
+def _is_non_base_world_object(obj_id: str) -> bool:
+    low = str(obj_id or "").strip().lower()
+    if not low:
+        return True
+    return any(low == p or low.startswith(p) for p in _NON_BASE_OBJECT_PREFIXES)
+
+
+def _as_raw_bytes(node: Any) -> Optional[bytes]:
+    if isinstance(node, (bytes, bytearray)):
+        return bytes(node)
+    if isinstance(node, memoryview):
+        return node.tobytes()
+    if isinstance(node, (list, tuple)):
+        if len(node) == 0:
+            return b""
+        if isinstance(node[0], int):
+            return bytes(node)
+        return None
+    if isinstance(node, dict) and "values" in node:
+        return _as_raw_bytes(node.get("values"))
+    return None
+
+
+def _decode_map_model_raw(raw_node: Any) -> Optional[Dict[str, Any]]:
+    if isinstance(raw_node, dict) and any(
+        k in raw_node for k in ("base_camp_id_belong_to", "initial_transform_cache", "initital_transform_cache")
+    ):
+        tf = raw_node.get("initial_transform_cache")
+        if not isinstance(tf, dict):
+            tf = raw_node.get("initital_transform_cache")
+        if not isinstance(tf, dict):
+            tf = raw_node.get("transform")
+        has_trans = isinstance(tf, dict) and isinstance(tf.get("translation"), dict)
+        out = dict(raw_node)
+        out["__is_decoded_dict"] = True
+        out["__has_valid_translation"] = has_trans
+        return out
+
+    raw_bytes = _as_raw_bytes(raw_node)
+    if not raw_bytes or len(raw_bytes) < 72:
+        return None
+
+    from palworld_save_tools.archive import FArchiveReader
+
+    reader = FArchiveReader(raw_bytes)
+    try:
+        data: Dict[str, Any] = {
+            "instance_id": reader.guid(),
+            "concrete_model_instance_id": reader.guid(),
+            "base_camp_id_belong_to": reader.guid(),
+            "group_id_belong_to": reader.guid(),
+            "hp": {
+                "current": reader.i32(),
+                "max": reader.i32(),
+            },
+            "initital_transform_cache": reader.ftransform(),
+            "__is_decoded_dict": False,
+            "__has_valid_translation": True,
+        }
+    except Exception:
+        return None
+
+    pos_after_tf = reader.data.tell()
+    try:
+        data["repair_work_id"] = reader.guid()
+        data["owner_spawner_level_object_instance_id"] = reader.guid()
+        data["owner_instance_id"] = reader.guid()
+        data["build_player_uid"] = reader.guid()
+        data["interact_restrict_type"] = reader.byte()
+        data["stage_instance_id_belong_to"] = {
+            "id": reader.guid(),
+            "valid": reader.u32() > 0,
+        }
+        data["created_at"] = reader.i64()
+        data["__trailing_bytes"] = raw_bytes[reader.data.tell():]
+        data["__header_only"] = False
+    except Exception:
+        data["__header_only"] = True
+        data["__raw_rest"] = raw_bytes[pos_after_tf:]
+        data["__trailing_bytes"] = b""
+    return data
+
+
+def _encode_map_model_raw(p: Dict[str, Any]) -> bytes:
+    from palworld_save_tools.archive import FArchiveWriter
+
+    writer = FArchiveWriter()
+    writer.guid(_to_guid(_uuid_str(p.get("instance_id"))))
+    writer.guid(_to_guid(_uuid_str(p.get("concrete_model_instance_id"))))
+    writer.guid(_to_guid(_uuid_str(p.get("base_camp_id_belong_to"))))
+    writer.guid(_to_guid(_uuid_str(p.get("group_id_belong_to"))))
+
+    hp = p.get("hp") if isinstance(p.get("hp"), dict) else {}
+    writer.i32(int(hp.get("current", 0) or 0))
+    writer.i32(int(hp.get("max", 0) or 0))
+
+    tf = p.get("initital_transform_cache") or p.get("initial_transform_cache") or {}
+    writer.ftransform(tf)
+
+    if p.get("__header_only"):
+        return writer.bytes() + bytes(p.get("__raw_rest") or b"")
+
+    writer.guid(_to_guid(_uuid_str(p.get("repair_work_id"))))
+    writer.guid(_to_guid(_uuid_str(p.get("owner_spawner_level_object_instance_id"))))
+    writer.guid(_to_guid(_uuid_str(p.get("owner_instance_id"))))
+    writer.guid(_to_guid(_uuid_str(p.get("build_player_uid"))))
+    writer.byte(int(p.get("interact_restrict_type", 0) or 0))
+
+    stage = p.get("stage_instance_id_belong_to") if isinstance(p.get("stage_instance_id_belong_to"), dict) else {}
+    writer.guid(_to_guid(_uuid_str(stage.get("id"))))
+    writer.u32(1 if stage.get("valid") else 0)
+    writer.i64(int(p.get("created_at", 0) or 0))
+    return writer.bytes() + bytes(p.get("__trailing_bytes") or b"")
+
+
+def _decode_module_raw(module_type: str, raw_node: Any) -> Optional[Dict[str, Any]]:
+    mt = str(module_type or "").lower()
+    if isinstance(raw_node, dict) and "values" not in raw_node:
+        out = dict(raw_node)
+        out["__is_decoded_dict"] = True
+        return out
+
+    raw_bytes = _as_raw_bytes(raw_node)
+    if not raw_bytes:
+        return None
+
+    from palworld_save_tools.archive import FArchiveReader
+
+    reader = FArchiveReader(raw_bytes)
+    data: Dict[str, Any] = {"__is_decoded_dict": False, "__header_only": False, "__trailing_bytes": b""}
+    try:
+        if "itemcontainer" in mt:
+            if len(raw_bytes) < 16:
+                return None
+            data["target_container_id"] = reader.guid()
+            pos_after_guid = reader.data.tell()
+            try:
+                data["slot_attribute_indexes"] = reader.tarray(
+                    lambda r: {"attribute": r.byte(), "indexes": r.tarray(lambda rr: rr.i32())}
+                )
+                data["all_slot_attribute"] = reader.tarray(lambda r: r.byte())
+                data["drop_item_at_disposed"] = reader.u32() > 0
+                data["usage_type"] = reader.byte()
+                data["__trailing_bytes"] = raw_bytes[reader.data.tell():]
+            except Exception:
+                data["__header_only"] = True
+                data["__raw_rest"] = raw_bytes[pos_after_guid:]
+        elif "charactercontainer" in mt:
+            if len(raw_bytes) < 16:
+                return None
+            data["target_container_id"] = reader.guid()
+            data["__trailing_bytes"] = raw_bytes[reader.data.tell():]
+        elif "workee" in mt:
+            if len(raw_bytes) < 16:
+                return None
+            data["target_work_id"] = reader.guid()
+            data["__trailing_bytes"] = raw_bytes[reader.data.tell():]
+        elif "switch" in mt:
+            data["switch_state"] = reader.byte()
+            data["__trailing_bytes"] = raw_bytes[reader.data.tell():]
+        elif "passwordlock" in mt:
+            data["lock_state"] = reader.byte()
+            data["password"] = reader.fstring()
+            data["player_infos"] = reader.tarray(
+                lambda r: {
+                    "player_uid": r.guid(),
+                    "try_failed_count": r.i32(),
+                    "try_success_cache": r.u32() > 0,
+                }
+            )
+            data["__trailing_bytes"] = raw_bytes[reader.data.tell():]
+        else:
+            return None
+    except Exception:
+        return None
+    return data
+
+
+def _encode_module_raw(module_type: str, p: Dict[str, Any]) -> bytes:
+    mt = str(module_type or "").lower()
+    from palworld_save_tools.archive import FArchiveWriter
+
+    writer = FArchiveWriter()
+    if "itemcontainer" in mt:
+        writer.guid(_to_guid(_uuid_str(p.get("target_container_id"))))
+        if p.get("__header_only"):
+            return writer.bytes() + bytes(p.get("__raw_rest") or b"")
+        writer.tarray(
+            lambda w, v: (w.byte(int(v["attribute"])), w.tarray(lambda ww, x: ww.i32(int(x)), v["indexes"])),
+            p.get("slot_attribute_indexes") or [],
+        )
+        writer.tarray(lambda w, v: w.byte(int(v)), p.get("all_slot_attribute") or [])
+        writer.u32(1 if p.get("drop_item_at_disposed") else 0)
+        writer.byte(int(p.get("usage_type", 0) or 0))
+    elif "charactercontainer" in mt:
+        writer.guid(_to_guid(_uuid_str(p.get("target_container_id"))))
+    elif "workee" in mt:
+        writer.guid(_to_guid(_uuid_str(p.get("target_work_id"))))
+    elif "switch" in mt:
+        writer.byte(int(p.get("switch_state", 0) or 0))
+    elif "passwordlock" in mt:
+        writer.byte(int(p.get("lock_state", 0) or 0))
+        writer.fstring(str(p.get("password") or ""))
+        writer.tarray(
+            lambda w, v: (
+                w.guid(_to_guid(_uuid_str(v.get("player_uid")))),
+                w.i32(int(v.get("try_failed_count", 0) or 0)),
+                w.u32(1 if v.get("try_success_cache") else 0),
+            ),
+            p.get("player_infos") or [],
+        )
+    else:
+        return b""
+    return writer.bytes() + bytes(p.get("__trailing_bytes") or b"")
+
+
+def _decode_base_camp_raw(raw_node: Any) -> Optional[Dict[str, Any]]:
+    if isinstance(raw_node, dict) and ("transform" in raw_node or "group_id_belong_to" in raw_node or "area_range" in raw_node):
+        out = dict(raw_node)
+        out["__is_decoded_dict"] = True
+        return out
+    raw_bytes = _as_raw_bytes(raw_node)
+    if not raw_bytes or len(raw_bytes) < 20:
+        return None
+    from palworld_save_tools.archive import FArchiveReader
+
+    reader = FArchiveReader(raw_bytes)
+    try:
+        data: Dict[str, Any] = {
+            "id": reader.guid(),
+            "name": reader.fstring(),
+            "state": reader.byte(),
+            "transform": reader.ftransform(),
+            "area_range": reader.float(),
+            "group_id_belong_to": reader.guid(),
+            "__is_decoded_dict": False,
+        }
+        pos_after_group = reader.data.tell()
+        try:
+            data["fast_travel_local_transform"] = reader.ftransform()
+            data["owner_map_object_instance_id"] = reader.guid()
+            data["trailing_bytes"] = list(reader.read_to_end())
+            data["__header_only"] = False
+        except Exception:
+            data["__header_only"] = True
+            data["__raw_rest"] = raw_bytes[pos_after_group:]
+        return data
+    except Exception:
+        return None
+
+
+def _encode_base_camp_raw(p: Dict[str, Any]) -> bytes:
+    from palworld_save_tools.archive import FArchiveWriter
+
+    writer = FArchiveWriter()
+    writer.guid(_to_guid(_uuid_str(p.get("id"))))
+    writer.fstring(str(p.get("name") or "Base"))
+    writer.byte(int(p.get("state", 1) or 1))
+    writer.ftransform(p.get("transform") or {})
+    writer.float(float(p.get("area_range", 3500.0) or 3500.0))
+    writer.guid(_to_guid(_uuid_str(p.get("group_id_belong_to"))))
+    if p.get("__header_only"):
+        return writer.bytes() + bytes(p.get("__raw_rest") or b"")
+    writer.ftransform(p.get("fast_travel_local_transform") or {})
+    writer.guid(_to_guid(_uuid_str(p.get("owner_map_object_instance_id"))))
+    return writer.bytes() + bytes(p.get("trailing_bytes") or b"")
+
+
+def _decode_worker_director_raw(raw_node: Any) -> Optional[Dict[str, Any]]:
+    if isinstance(raw_node, dict) and "container_id" in raw_node:
+        out = dict(raw_node)
+        out["__is_decoded_dict"] = True
+        return out
+    raw_bytes = _as_raw_bytes(raw_node)
+    if not raw_bytes or len(raw_bytes) < 32:
+        return None
+    from palworld_save_tools.archive import FArchiveReader
+
+    reader = FArchiveReader(raw_bytes)
+    try:
+        return {
+            "id": reader.guid(),
+            "spawn_transform": reader.ftransform(),
+            "current_order_type": reader.byte(),
+            "current_battle_type": reader.byte(),
+            "container_id": reader.guid(),
+            "trailing_bytes": list(reader.read_to_end()),
+            "__is_decoded_dict": False,
+        }
+    except Exception:
+        return None
+
+
+def _encode_worker_director_raw(p: Dict[str, Any]) -> bytes:
+    from palworld_save_tools.archive import FArchiveWriter
+
+    writer = FArchiveWriter()
+    writer.guid(_to_guid(_uuid_str(p.get("id"))))
+    writer.ftransform(p.get("spawn_transform") or {})
+    writer.byte(int(p.get("current_order_type", 0) or 0))
+    writer.byte(int(p.get("current_battle_type", 0) or 0))
+    writer.guid(_to_guid(_uuid_str(p.get("container_id"))))
+    return writer.bytes() + bytes(p.get("trailing_bytes") or b"")
+
+
+def _shift_map_object_transform(model_rd: Dict[str, Any], dx: float, dy: float, dz: float) -> bool:
+    shifted = False
+    for tf_key in ("initital_transform_cache", "initial_transform_cache", "transform"):
+        tf = model_rd.get(tf_key)
+        if isinstance(tf, dict) and isinstance(tf.get("translation"), dict):
+            tr = tf["translation"]
+            if all(isinstance(tr.get(axis), (int, float)) for axis in ("x", "y", "z")):
+                tr["x"] = float(tr["x"]) + dx
+                tr["y"] = float(tr["y"]) + dy
+                tr["z"] = float(tr["z"]) + dz
+                shifted = True
+    return shifted
+
+
+def _create_item_container_entry(
+    existing_containers: List[Dict[str, Any]],
+    new_cid: str,
+    slot_count: int = 24,
+    group_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    norm_cid = _normalize_uid(new_cid)
+    norm_gid = _normalize_uid(group_id) if group_id else ZERO_GUID
+    tmpl = next(
+        (
+            e
+            for e in existing_containers
+            if isinstance(e, dict)
+            and isinstance(e.get("value"), dict)
+            and isinstance(e.get("key"), dict)
+            and "ID" in e["key"]
+        ),
+        None,
+    )
+    if tmpl is not None:
+        entry = copy.deepcopy(tmpl)
+        entry["key"]["ID"]["value"] = _to_guid(norm_cid)
+        val = entry["value"]
+        _set_prop(val, "SlotNum", "IntProperty", max(1, int(slot_count or 24)))
+        _set_struct_array_values(val.get("Slots"), [])
+        belong = val.get("BelongInfo", {}).get("value", {}) if isinstance(val.get("BelongInfo"), dict) else {}
+        if isinstance(belong, dict) and isinstance(belong.get("GroupId"), dict):
+            belong["GroupId"]["value"] = _to_guid(norm_gid or ZERO_GUID)
+        return entry
+
+    return {
+        "key": {
+            "ID": {
+                "struct_type": "Guid",
+                "struct_id": _to_guid(ZERO_GUID),
+                "id": None,
+                "value": _to_guid(norm_cid),
+                "type": "StructProperty",
+            }
+        },
+        "value": {
+            "BelongInfo": {
+                "struct_type": "PalItemContainerBelongInfo",
+                "struct_id": _to_guid(ZERO_GUID),
+                "id": None,
+                "value": {
+                    "GroupId": {
+                        "struct_type": "Guid",
+                        "struct_id": _to_guid(ZERO_GUID),
+                        "id": None,
+                        "value": _to_guid(norm_gid or ZERO_GUID),
+                        "type": "StructProperty",
+                    },
+                    "bControllableOthers": {"value": False, "id": None, "type": "BoolProperty"},
+                },
+                "type": "StructProperty",
+            },
+            "Slots": {
+                "array_type": "StructProperty",
+                "id": None,
+                "value": {
+                    "prop_name": "Slots",
+                    "prop_type": "StructProperty",
+                    "values": [],
+                    "type_name": "PalItemSlotSaveData",
+                    "id": _to_guid(ZERO_GUID),
+                },
+                "type": "ArrayProperty",
+            },
+            "SlotNum": {"id": None, "value": max(1, int(slot_count or 24)), "type": "IntProperty"},
+            "RawData": {
+                "array_type": "ByteProperty",
+                "id": None,
+                "value": {
+                    "permission": {"type_a": [], "type_b": [], "item_static_ids": []},
+                    "trailing_unparsed_data": [0] * 13,
+                },
+                "type": "ArrayProperty",
+                "custom_type": ".worldSaveData.ItemContainerSaveData.Value.RawData",
+            },
+            "CustomVersionData": {
+                "array_type": "ByteProperty",
+                "id": None,
+                "value": {"values": (0, 0, 0, 0)},
+                "type": "ArrayProperty",
+            },
+        },
+    }
+
+
+def _decode_character_raw(raw_node: Any) -> Optional[Dict[str, Any]]:
+    if isinstance(raw_node, dict) and "object" in raw_node:
+        return raw_node
+    raw_bytes = _as_raw_bytes(raw_node)
+    if not raw_bytes or len(raw_bytes) < 24:
+        return None
+    from palworld_save_tools.archive import FArchiveReader
+    from palworld_save_tools.paltypes import PALWORLD_TYPE_HINTS
+
+    reader = FArchiveReader(raw_bytes, type_hints=PALWORLD_TYPE_HINTS, custom_properties=_active_custom_properties(), allow_nan=True)
+    try:
+        obj = reader.properties_until_end()
+        unknown_bytes = reader.byte_list(4) if reader.data.tell() + 4 <= len(raw_bytes) else []
+        group_id = reader.guid() if reader.data.tell() + 16 <= len(raw_bytes) else ZERO_GUID
+        return {
+            "object": obj,
+            "unknown_bytes": unknown_bytes,
+            "group_id": group_id,
+        }
+    except Exception:
+        return None
 
 
 def _classify_map_object(obj_id: str, has_item_container: bool) -> str:
@@ -4874,7 +5486,7 @@ def _export_base_blueprint(
             continue
         bc_key = _uuid_str(bc.get("key"))
         bc_val = bc.get("value", {})
-        raw_bc = _val(bc_val.get("RawData"), {})
+        raw_bc = _decode_base_camp_raw(_val(bc_val.get("RawData"), {})) or {}
         bc_id = bc_key or (_uuid_str(raw_bc.get("id")) if isinstance(raw_bc, dict) else "")
         bc_clean = bc_id.replace("-", "").lower()
         if (
@@ -4900,7 +5512,56 @@ def _export_base_blueprint(
     origin_y = float(trans.get("y", 0.0) or 0.0)
     origin_z = float(trans.get("z", 0.0) or 0.0)
 
+    include_proximity = opts.get("includeProximityFallback", True) is not False
+    area_range_raw = target_bc.get("area_range")
+    try:
+        area_range_val = float(area_range_raw) if area_range_raw is not None else 3500.0
+    except (TypeError, ValueError):
+        area_range_val = 3500.0
+    base_radius_cm = area_range_val if 1000.0 <= area_range_val <= 15000.0 else 3500.0
+
+    # If BaseCamp transform was missing/zeroed, derive origin from belonging PalBox or object centroid
+    zero_clean = ZERO_GUID.replace("-", "").lower()
+    if abs(origin_x) < 1e-3 and abs(origin_y) < 1e-3 and abs(origin_z) < 1e-3:
+        palbox_pos: Optional[Tuple[float, float, float]] = None
+        belonging_coords: List[Tuple[float, float, float]] = []
+        for mo in _get_array_values(wsd.get("MapObjectSaveData")):
+            if not isinstance(mo, dict):
+                continue
+            mo_val = mo.get("value", {}) if isinstance(mo.get("value"), dict) else mo
+            model = mo_val.get("Model") if isinstance(mo_val, dict) else None
+            model_val = model.get("value", {}) if isinstance(model, dict) and isinstance(model.get("value"), dict) else (model if isinstance(model, dict) else {})
+            model_rd = _decode_map_model_raw(_val(model_val.get("RawData"), None) if isinstance(model_val, dict) else None)
+            if not isinstance(model_rd, dict):
+                continue
+            mo_base = _uuid_str(model_rd.get("base_camp_id_belong_to")).lower()
+            mo_base_clean = mo_base.replace("-", "")
+            if not mo_base or mo_base_clean == zero_clean:
+                continue
+            if mo_base != resolved_base_id and mo_base_clean != res_clean:
+                continue
+            mo_tf = (
+                model_rd.get("initital_transform_cache")
+                if isinstance(model_rd.get("initital_transform_cache"), dict)
+                else (model_rd.get("initial_transform_cache") if isinstance(model_rd.get("initial_transform_cache"), dict) else model_rd.get("transform"))
+            )
+            mo_trans = mo_tf.get("translation", {}) if isinstance(mo_tf, dict) and isinstance(mo_tf.get("translation"), dict) else {}
+            if all(isinstance(mo_trans.get(a), (int, float)) for a in ("x", "y", "z")):
+                px, py, pz = float(mo_trans["x"]), float(mo_trans["y"]), float(mo_trans["z"])
+                obj_name = str(model_rd.get("map_object_id") or _val(mo_val.get("MapObjectId")) or "").lower()
+                if "palbox" in obj_name:
+                    palbox_pos = (px, py, pz)
+                    break
+                belonging_coords.append((px, py, pz))
+        if palbox_pos is not None:
+            origin_x, origin_y, origin_z = palbox_pos
+        elif belonging_coords:
+            origin_x = sum(c[0] for c in belonging_coords) / len(belonging_coords)
+            origin_y = sum(c[1] for c in belonging_coords) / len(belonging_coords)
+            origin_z = min(c[2] for c in belonging_coords)
+
     container_slot_nums: Dict[str, int] = {}
+    container_entries: Dict[str, Dict[str, Any]] = {}
     for entry in _get_array_values(wsd.get("ItemContainerSaveData")):
         if isinstance(entry, dict):
             cid = _uuid_str(entry.get("key", {}).get("ID"))
@@ -4908,10 +5569,39 @@ def _export_base_blueprint(
             slots = _get_array_values(val.get("Slots"))
             if cid:
                 container_slot_nums[cid] = int(_val(val.get("SlotNum"), len(slots)) or max(len(slots), 24))
+                container_entries[cid] = val
+
+    def _extract_chest_items(cid: str) -> List[Dict[str, Any]]:
+        if not cid or cid not in container_entries:
+            return []
+        c_val = container_entries[cid]
+        raw_slots = _get_array_values(c_val.get("Slots"))
+        items_out: List[Dict[str, Any]] = []
+        for s_idx, slot in enumerate(raw_slots):
+            if not isinstance(slot, dict):
+                continue
+            decoded_slot = _decode_item_slot(slot, s_idx)
+            if not decoded_slot:
+                continue
+            item_entry: Dict[str, Any] = {
+                "slotIndex": int(decoded_slot.get("slotIndex", s_idx)),
+                "itemId": str(decoded_slot.get("itemId", "")),
+                "quantity": int(decoded_slot.get("quantity", 0)),
+            }
+            raw_dec = decoded_slot.get("_decoded")
+            if isinstance(raw_dec, dict):
+                dur = raw_dec.get("durability")
+                if isinstance(dur, (int, float)):
+                    item_entry["durability"] = float(dur)
+            items_out.append(item_entry)
+        return items_out
+
+    import math as _math
 
     structures: List[Dict[str, Any]] = []
     workstations: List[Dict[str, Any]] = []
     storage_groups: List[Dict[str, Any]] = []
+    proximity_included_count = 0
 
     for mo in _get_array_values(wsd.get("MapObjectSaveData")):
         if not isinstance(mo, dict):
@@ -4923,52 +5613,81 @@ def _export_base_blueprint(
         if not isinstance(model, dict):
             continue
         model_val = model.get("value", {}) if isinstance(model.get("value"), dict) else model
-        model_rd = _val(model_val.get("RawData"), {}) if isinstance(model_val, dict) else {}
+        model_rd = _decode_map_model_raw(_val(model_val.get("RawData"), None) if isinstance(model_val, dict) else None)
         if not isinstance(model_rd, dict):
-            continue
-        mo_base = _uuid_str(model_rd.get("base_camp_id_belong_to")).lower()
-        if not mo_base or (mo_base != resolved_base_id and mo_base.replace("-", "") != res_clean):
             continue
 
         obj_id = str(model_rd.get("map_object_id") or _val(mo_val.get("MapObjectId")) or "Structure").strip()
-        mo_trans = model_rd.get("initial_transform_cache", {}).get("translation") if isinstance(model_rd.get("initial_transform_cache"), dict) else None
-        if not isinstance(mo_trans, dict):
-            mo_trans = model_rd.get("transform", {}).get("translation", {}) if isinstance(model_rd.get("transform"), dict) else {}
-        mo_rot = model_rd.get("initial_transform_cache", {}).get("rotation") if isinstance(model_rd.get("initial_transform_cache"), dict) else None
-        if not isinstance(mo_rot, dict):
-            mo_rot = model_rd.get("transform", {}).get("rotation", {}) if isinstance(model_rd.get("transform"), dict) else {}
+        if _is_non_base_world_object(obj_id):
+            continue
 
-        wx = float(mo_trans.get("x", origin_x) or origin_x)
-        wy = float(mo_trans.get("y", origin_y) or origin_y)
-        wz = float(mo_trans.get("z", origin_z) or origin_z)
+        mo_tf = (
+            model_rd.get("initital_transform_cache")
+            if isinstance(model_rd.get("initital_transform_cache"), dict)
+            else None
+        )
+        if not isinstance(mo_tf, dict):
+            mo_tf = model_rd.get("initial_transform_cache") if isinstance(model_rd.get("initial_transform_cache"), dict) else None
+        if not isinstance(mo_tf, dict):
+            mo_tf = model_rd.get("transform") if isinstance(model_rd.get("transform"), dict) else {}
+        mo_trans = mo_tf.get("translation", {}) if isinstance(mo_tf.get("translation"), dict) else {}
+        mo_rot = mo_tf.get("rotation", {}) if isinstance(mo_tf.get("rotation"), dict) else {}
+        has_valid_trans = bool(
+            model_rd.get("__has_valid_translation")
+            and all(isinstance(mo_trans.get(axis), (int, float)) for axis in ("x", "y", "z"))
+        )
+
+        wx = float(mo_trans.get("x", 0.0) or 0.0) if has_valid_trans else origin_x
+        wy = float(mo_trans.get("y", 0.0) or 0.0) if has_valid_trans else origin_y
+        wz = float(mo_trans.get("z", 0.0) or 0.0) if has_valid_trans else origin_z
+
+        mo_base = _uuid_str(model_rd.get("base_camp_id_belong_to")).lower()
+        mo_base_clean = mo_base.replace("-", "")
+        inclusion_source = "belong_to_base"
+        if not mo_base or mo_base_clean == zero_clean:
+            if not include_proximity or not has_valid_trans or _is_non_base_world_object(obj_id):
+                continue
+            dist_xy = _math.hypot(wx - origin_x, wy - origin_y)
+            if dist_xy > base_radius_cm or abs(wz - origin_z) > 2500.0:
+                continue
+            inclusion_source = "proximity_fallback"
+            proximity_included_count += 1
+        elif mo_base != resolved_base_id and mo_base_clean != res_clean:
+            continue
+
         lx = round(wx - origin_x, 1)
         ly = round(wy - origin_y, 1)
         lz = round(wz - origin_z, 1)
-        yaw = _quat_to_yaw_deg(mo_rot)
+        roll, pitch, yaw = _quat_to_euler_deg(mo_rot)
+        scale_dict = _extract_scale_dict(mo_tf)
 
         concrete = mo_val.get("ConcreteModel")
         c_val = concrete.get("value", {}) if isinstance(concrete, dict) and isinstance(concrete.get("value"), dict) else {}
         mod_map = _get_array_values(c_val.get("ModuleMap")) if isinstance(c_val, dict) else []
         has_container = False
         slot_count = 24
+        chest_items: List[Dict[str, Any]] = []
         for me in mod_map:
             if not isinstance(me, dict):
                 continue
-            if "itemcontainer" in str(me.get("key") or "").lower():
+            mkey = str(me.get("key") or "")
+            if "itemcontainer" in mkey.lower():
                 has_container = True
-                m_rd = _val((me.get("value") or {}).get("RawData"), {})
+                m_rd = _decode_module_raw(mkey, _val((me.get("value") or {}).get("RawData"), None))
                 if isinstance(m_rd, dict):
                     scid = _uuid_str(m_rd.get("target_container_id"))
                     if scid and scid in container_slot_nums:
                         slot_count = container_slot_nums[scid]
+                        chest_items = _extract_chest_items(scid)
 
         category = _classify_map_object(obj_id, has_container)
         # Strip ownership fields cleanly
         clean_props = {
             k: str(v) if hasattr(v, "hex") else v
             for k, v in model_rd.items()
-            if k not in _OWNERSHIP_STRIP_KEYS and isinstance(v, (str, int, float, bool))
+            if not k.startswith("__") and k not in _OWNERSHIP_STRIP_KEYS and isinstance(v, (str, int, float, bool))
         }
+        clean_props["inclusionSource"] = inclusion_source
 
         if category == "storage":
             storage_groups.append({
@@ -4976,9 +5695,15 @@ def _export_base_blueprint(
                 "localY": ly,
                 "localZ": lz,
                 "yawRotation": yaw,
+                "pitchRotation": pitch,
+                "rollRotation": roll,
+                "scale": scale_dict,
                 "containerKey": obj_id,
                 "label": obj_id.replace("_", " "),
                 "slotCount": slot_count,
+                "items": chest_items if chest_items else None,
+                "inclusionSource": inclusion_source,
+                "properties": clean_props,
             })
         elif category == "workstation":
             workstations.append({
@@ -4986,7 +5711,12 @@ def _export_base_blueprint(
                 "localY": ly,
                 "localZ": lz,
                 "yawRotation": yaw,
+                "pitchRotation": pitch,
+                "rollRotation": roll,
+                "scale": scale_dict,
                 "workstationId": obj_id,
+                "inclusionSource": inclusion_source,
+                "properties": clean_props,
             })
         else:
             structures.append({
@@ -4994,14 +5724,18 @@ def _export_base_blueprint(
                 "localY": ly,
                 "localZ": lz,
                 "yawRotation": yaw,
+                "pitchRotation": pitch,
+                "rollRotation": roll,
+                "scale": scale_dict,
                 "structureId": obj_id,
                 "objectType": obj_id,
                 "category": "structure",
+                "inclusionSource": inclusion_source,
                 "properties": clean_props,
             })
 
     blueprint = {
-        "version": 1,
+        "version": 2,
         "blueprintName": blueprint_name.strip() or f"{target_name} Blueprint",
         "author": author.strip() or "PalForge",
         "createdTimestamp": int(time.time() * 1000),
@@ -5010,12 +5744,17 @@ def _export_base_blueprint(
         "structures": structures if include_structures else [],
         "workstations": workstations if include_workstations else [],
         "storageGroups": storage_groups if include_storages else [],
+        "includesChestItems": any(bool(sg.get("items")) for sg in storage_groups),
+        "proximityIncludedCount": proximity_included_count,
+        "baseRadiusCm": base_radius_cm,
         "ownershipStripped": True,
     }
     return {"ok": True, "blueprint": blueprint}
 
 
 def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    from palworld_save_tools.rawdata import group as group_raw
+
     level_sav = os.path.join(save_dir, "Level.sav")
     if not os.path.isfile(level_sav):
         raise FileNotFoundError(f"Level.sav not found inside {save_dir}")
@@ -5035,13 +5774,14 @@ def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) 
     bc_prop = wsd.get("BaseCampSaveData")
     base_camps = _get_array_values(bc_prop)
     target_bc = None
+    target_bc_entry = None
     resolved_base_id = ""
     for idx, bc in enumerate(base_camps):
         if not isinstance(bc, dict):
             continue
         bc_key = _uuid_str(bc.get("key"))
         bc_val = bc.get("value", {})
-        raw_bc = _val(bc_val.get("RawData"), {})
+        raw_bc = _decode_base_camp_raw(_val(bc_val.get("RawData"), {})) or {}
         bc_id = bc_key or (_uuid_str(raw_bc.get("id")) if isinstance(raw_bc, dict) else "")
         bc_clean = bc_id.replace("-", "").lower()
         if (
@@ -5051,8 +5791,14 @@ def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) 
             or (not target_base_id and not new_base_info and idx == 0)
         ):
             target_bc = raw_bc if isinstance(raw_bc, dict) else {}
+            target_bc_entry = bc
             resolved_base_id = bc_id
             break
+
+    group_reader = _make_dummy_reader()
+    resolved_guild_id = _normalize_uid(str(new_base_info.get("guildId") or "")) if new_base_info.get("guildId") else ""
+    if not resolved_guild_id and isinstance(target_bc, dict):
+        resolved_guild_id = _uuid_str(target_bc.get("group_id_belong_to")).lower()
 
     if target_bc is None and (new_base_info or target_base_id):
         norm_bid = _normalize_uid(new_base_info.get("id") or target_base_id or str(uuid.uuid4()))
@@ -5061,60 +5807,113 @@ def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) 
             if isinstance(bc, dict):
                 base_template = copy.deepcopy(bc)
                 break
-        if base_template is not None:
-            new_bc = base_template
-            new_bc["key"] = _to_guid(norm_bid)
-            nb_val = new_bc.get("value", {})
-            raw_bc = _val(nb_val.get("RawData"), None)
-            if isinstance(raw_bc, dict):
-                raw_bc["id"] = _to_guid(norm_bid)
-                raw_bc["name"] = str(new_base_info.get("name") or blueprint.get("blueprintName") or "New Base")
-                target_gid = new_base_info.get("guildId")
-                if target_gid and _normalize_uid(target_gid):
-                    raw_bc["group_id_belong_to"] = _to_guid(_normalize_uid(target_gid))
-                tf = raw_bc.get("transform")
-                if isinstance(tf, dict) and isinstance(tf.get("translation"), dict):
-                    tf["translation"]["x"] = float(new_base_info.get("unrealX", 0.0) or 0.0)
-                    tf["translation"]["y"] = float(new_base_info.get("unrealY", 0.0) or 0.0)
-                    tf["translation"]["z"] = float(new_base_info.get("unrealZ", 0.0) or 0.0)
+        if base_template is None:
+            return {
+                "ok": False,
+                "code": "MISSING_BASE_TEMPLATE",
+                "error": "Your save must have at least one existing Base Camp in-world before placing a new base blueprint.",
+            }
 
-            wd_rd = _val((nb_val.get("WorkerDirector") or {}).get("value", {}).get("RawData"), None)
-            if isinstance(wd_rd, dict):
-                new_wcid = str(uuid.uuid4())
-                wd_rd["id"] = _to_guid(str(uuid.uuid4()))
-                wd_rd["container_id"] = _to_guid(new_wcid)
-                cc_prop = wsd.get("CharacterContainerSaveData")
-                cc_list = _get_array_values(cc_prop)
-                tmpl_cc = next((ce for ce in cc_list if isinstance(ce, dict)), None)
-                if tmpl_cc is not None:
-                    new_cc = copy.deepcopy(tmpl_cc)
-                    new_cc["key"]["ID"]["value"] = _to_guid(new_wcid)
-                    _set_prop(new_cc["value"], "SlotNum", "IntProperty", 20)
-                    _set_struct_array_values(new_cc["value"].get("Slots"), [])
-                    cc_list.append(new_cc)
-                    _set_struct_array_values(cc_prop, cc_list)
+        new_bc = base_template
+        new_bc["key"] = _to_guid(norm_bid)
+        nb_val = new_bc.get("value", {})
+        raw_bc_prop = nb_val.get("RawData") if isinstance(nb_val, dict) else None
+        raw_bc = _decode_base_camp_raw(_val(raw_bc_prop, None))
+        nx = float(new_base_info.get("unrealX", 0.0) or 0.0)
+        ny = float(new_base_info.get("unrealY", 0.0) or 0.0)
+        nz = float(new_base_info.get("unrealZ", 0.0) or 0.0)
 
-            group_map_prop = wsd.get("GroupSaveDataMap")
-            groups = _get_array_values(group_map_prop)
-            target_gid_norm = _normalize_uid(new_base_info.get("guildId", "")) if new_base_info.get("guildId") else None
-            for g in groups:
-                if not isinstance(g, dict):
-                    continue
-                g_key = _uuid_str(g.get("key"))
-                g_val = g.get("value", {})
-                g_rd = _val(g_val.get("RawData"), {})
-                if not isinstance(g_rd, dict):
-                    continue
-                if not target_gid_norm or g_key == target_gid_norm or _uuid_str(g_rd.get("group_id")) == target_gid_norm:
-                    base_ids_list = g_rd.get("base_ids")
-                    if isinstance(base_ids_list, list):
-                        base_ids_list.append(_to_guid(norm_bid))
-                    break
+        # Resolve target Guild GUID in GroupSaveDataMap (handles raw bytes + dict)
+        group_map_prop = wsd.get("GroupSaveDataMap")
+        groups = _get_array_values(group_map_prop)
+        target_gid_norm = resolved_guild_id if resolved_guild_id and resolved_guild_id != ZERO_GUID else ""
+        matched_group_entry = None
+        fallback_guild_entry = None
+        for g in groups:
+            if not isinstance(g, dict):
+                continue
+            g_key = _uuid_str(g.get("key")).lower()
+            g_val = g.get("value", {})
+            g_type = str(_val(g_val.get("GroupType"), ""))
+            if "Guild" in g_type and fallback_guild_entry is None:
+                fallback_guild_entry = g
+            if target_gid_norm and g_key == target_gid_norm:
+                matched_group_entry = g
+                break
+        chosen_group = matched_group_entry or fallback_guild_entry
+        if isinstance(chosen_group, dict):
+            chosen_gid = _uuid_str(chosen_group.get("key")).lower()
+            if chosen_gid:
+                resolved_guild_id = chosen_gid
+            cg_val = chosen_group.get("value", {})
+            cg_type = str(_val(cg_val.get("GroupType"), ""))
+            rd_wrap = cg_val.get("RawData") if isinstance(cg_val, dict) else None
+            rd_val = rd_wrap.get("value") if isinstance(rd_wrap, dict) else None
+            is_raw_bytes = isinstance(rd_val, dict) and "values" in rd_val
+            g_rd = None
+            if is_raw_bytes:
+                try:
+                    g_rd = group_raw.decode_bytes(group_reader, rd_val["values"], cg_type)
+                except Exception:
+                    g_rd = None
+            elif isinstance(rd_val, dict):
+                g_rd = rd_val
+            if isinstance(g_rd, dict):
+                base_ids_list = g_rd.get("base_ids")
+                if not isinstance(base_ids_list, list):
+                    base_ids_list = []
+                    g_rd["base_ids"] = base_ids_list
+                if not any(_uuid_str(bid).lower() == norm_bid for bid in base_ids_list):
+                    base_ids_list.append(_to_guid(norm_bid))
+                if is_raw_bytes and isinstance(rd_val, dict):
+                    rd_val["values"] = [b for b in group_raw.encode_bytes(g_rd)]
 
-            base_camps.append(new_bc)
-            _set_struct_array_values(bc_prop, base_camps)
-            target_bc = raw_bc
-            resolved_base_id = norm_bid
+        if isinstance(raw_bc, dict):
+            raw_bc["id"] = _to_guid(norm_bid)
+            raw_bc["name"] = str(new_base_info.get("name") or blueprint.get("blueprintName") or "New Base")
+            if resolved_guild_id and resolved_guild_id != ZERO_GUID:
+                raw_bc["group_id_belong_to"] = _to_guid(resolved_guild_id)
+            tf = raw_bc.get("transform")
+            if isinstance(tf, dict) and isinstance(tf.get("translation"), dict):
+                tf["translation"]["x"] = nx
+                tf["translation"]["y"] = ny
+                tf["translation"]["z"] = nz
+            if raw_bc.get("__is_decoded_dict") is False and isinstance(raw_bc_prop, dict):
+                raw_bc_prop["value"] = {"values": tuple(_encode_base_camp_raw(raw_bc))}
+            elif raw_bc.get("__is_decoded_dict") and isinstance(raw_bc_prop, dict) and isinstance(raw_bc_prop.get("value"), dict):
+                raw_bc_prop["value"].update({k: v for k, v in raw_bc.items() if not k.startswith("__")})
+
+        wd_wrap = (nb_val.get("WorkerDirector") or {}).get("value", {}) if isinstance(nb_val, dict) else {}
+        wd_prop = wd_wrap.get("RawData") if isinstance(wd_wrap, dict) else None
+        wd_rd = _decode_worker_director_raw(_val(wd_prop, None))
+        if isinstance(wd_rd, dict):
+            new_wcid = str(uuid.uuid4())
+            wd_rd["id"] = _to_guid(str(uuid.uuid4()))
+            wd_rd["container_id"] = _to_guid(new_wcid)
+            if isinstance(wd_rd.get("spawn_transform"), dict) and isinstance(wd_rd["spawn_transform"].get("translation"), dict):
+                wd_rd["spawn_transform"]["translation"]["x"] = nx
+                wd_rd["spawn_transform"]["translation"]["y"] = ny
+                wd_rd["spawn_transform"]["translation"]["z"] = nz
+            if wd_rd.get("__is_decoded_dict") is False and isinstance(wd_prop, dict):
+                wd_prop["value"] = {"values": tuple(_encode_worker_director_raw(wd_rd))}
+            elif wd_rd.get("__is_decoded_dict") and isinstance(wd_prop, dict) and isinstance(wd_prop.get("value"), dict):
+                wd_prop["value"].update({k: v for k, v in wd_rd.items() if not k.startswith("__")})
+            cc_prop = wsd.get("CharacterContainerSaveData")
+            cc_list = _get_array_values(cc_prop)
+            tmpl_cc = next((ce for ce in cc_list if isinstance(ce, dict)), None)
+            if tmpl_cc is not None:
+                new_cc = copy.deepcopy(tmpl_cc)
+                new_cc["key"]["ID"]["value"] = _to_guid(new_wcid)
+                _set_prop(new_cc["value"], "SlotNum", "IntProperty", 20)
+                _set_struct_array_values(new_cc["value"].get("Slots"), [])
+                cc_list.append(new_cc)
+                _set_struct_array_values(cc_prop, cc_list)
+
+        base_camps.append(new_bc)
+        _set_struct_array_values(bc_prop, base_camps)
+        target_bc = raw_bc if isinstance(raw_bc, dict) else {}
+        target_bc_entry = new_bc
+        resolved_base_id = norm_bid
 
     if target_bc is None or not resolved_base_id:
         return {"ok": False, "code": "BASE_NOT_FOUND", "error": f"Target base {target_base_id!r} not found."}
@@ -5131,40 +5930,88 @@ def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) 
 
     map_objects_prop = wsd.get("MapObjectSaveData")
     map_objects = _get_array_values(map_objects_prop)
+    item_containers_prop = wsd.get("ItemContainerSaveData")
+    item_containers_list = _get_array_values(item_containers_prop)
+    item_containers_by_id: Dict[str, Dict[str, Any]] = {
+        _uuid_str(e.get("key", {}).get("ID")).lower(): e
+        for e in item_containers_list
+        if isinstance(e, dict) and _uuid_str(e.get("key", {}).get("ID"))
+    }
 
     resolved_clean = resolved_base_id.replace("-", "").lower()
+
+    def _get_mo_val(mo_obj: Any) -> Dict[str, Any]:
+        if not isinstance(mo_obj, dict):
+            return {}
+        return mo_obj.get("value", {}) if isinstance(mo_obj.get("value"), dict) else mo_obj
+
+    def _get_mo_base_clean(mo_obj: Any) -> str:
+        mo_val = _get_mo_val(mo_obj)
+        model = mo_val.get("Model")
+        if not isinstance(model, dict):
+            return ""
+        m_val = model.get("value", {}) if isinstance(model.get("value"), dict) else model
+        m_rd = _decode_map_model_raw(_val(m_val.get("RawData"), None) if isinstance(m_val, dict) else None)
+        if not isinstance(m_rd, dict):
+            return ""
+        return _uuid_str(m_rd.get("base_camp_id_belong_to")).replace("-", "").lower()
+
+    def _has_item_container_module(mo_obj: Any) -> bool:
+        mo_val = _get_mo_val(mo_obj)
+        c_val = (mo_val.get("ConcreteModel") or {}).get("value", {}) if isinstance(mo_val.get("ConcreteModel"), dict) else {}
+        for me in _get_array_values(c_val.get("ModuleMap")) if isinstance(c_val, dict) else []:
+            if isinstance(me, dict) and "itemcontainer" in str(me.get("key") or "").lower():
+                return True
+        return False
+
     if build_options.get("replaceExistingStructures"):
         map_objects = [
             mo for mo in map_objects
-            if not (
-                isinstance(mo, dict)
-                and _uuid_str(
-                    _val(
-                        (((mo.get("value") or {}).get("Model") or {}).get("value") or {}).get("RawData"),
-                        {}
-                    ).get("base_camp_id_belong_to")
-                ).replace("-", "").lower() == resolved_clean
-            )
+            if _get_mo_base_clean(mo) != resolved_clean
         ]
 
-    # Build template index by map_object_id so real cloned records preserve unknown GVAS properties
+    # Build template index by map_object_id + separate storage template so cloned storage chests keep real ItemContainer modules
     template_by_id: Dict[str, Dict[str, Any]] = {}
     fallback_template: Optional[Dict[str, Any]] = None
+    storage_fallback_template: Optional[Dict[str, Any]] = None
     for mo in map_objects:
         if not isinstance(mo, dict):
             continue
-        if fallback_template is None:
+        mo_val = _get_mo_val(mo)
+        model = mo_val.get("Model")
+        m_val = model.get("value", {}) if isinstance(model, dict) and isinstance(model.get("value"), dict) else (model if isinstance(model, dict) else {})
+        m_rd = _decode_map_model_raw(_val(m_val.get("RawData"), None) if isinstance(m_val, dict) else None)
+        oid = str((m_rd.get("map_object_id") if isinstance(m_rd, dict) else "") or _val(mo_val.get("MapObjectId")) or "").strip()
+        if fallback_template is None and not _is_non_base_world_object(oid):
             fallback_template = mo
-        mo_val = mo.get("value", {}) if isinstance(mo.get("value"), dict) else mo
-        m_rd = _val(((mo_val.get("Model") or {}).get("value") or {}).get("RawData"), {}) if isinstance(mo_val, dict) else {}
-        if isinstance(m_rd, dict):
-            oid = str(m_rd.get("map_object_id") or "")
-            if oid and oid not in template_by_id:
-                template_by_id[oid] = mo
+        if storage_fallback_template is None and not _is_non_base_world_object(oid) and _has_item_container_module(mo):
+            storage_fallback_template = mo
+        if oid and oid not in template_by_id:
+            template_by_id[oid] = mo
 
-    def _clone_and_rebind(obj_id: str, lx: float, ly: float, lz: float, item_yaw: float) -> Tuple[Optional[Dict[str, Any]], str]:
+    if fallback_template is None:
+        fallback_template = next((mo for mo in map_objects if isinstance(mo, dict)), None)
+
+    strip_passcodes = bool(build_options.get("stripPasscodesOnPaste", True))
+    populate_containers = build_options.get("containerContents", True) is not False
+
+    def _clone_and_rebind(
+        obj_id: str,
+        lx: float,
+        ly: float,
+        lz: float,
+        item_yaw: float,
+        item_pitch: float = 0.0,
+        item_roll: float = 0.0,
+        item_scale: Optional[Dict[str, Any]] = None,
+        *,
+        is_storage: bool = False,
+        desired_items: Optional[List[Dict[str, Any]]] = None,
+        desired_slot_count: Optional[int] = None,
+    ) -> Tuple[Optional[Dict[str, Any]], str]:
         new_guid = str(uuid.uuid4())
-        tpl = template_by_id.get(obj_id) or fallback_template
+        new_concrete_guid = str(uuid.uuid4())
+        tpl = template_by_id.get(obj_id) or (storage_fallback_template if is_storage else None) or fallback_template
         if tpl is None:
             return None, new_guid
         cloned = copy.deepcopy(tpl)
@@ -5173,42 +6020,101 @@ def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) 
         wy = ty + ry + nudge_y
         wz = tz + lz + nudge_z
 
-        mo_val = cloned.get("value", {}) if isinstance(cloned.get("value"), dict) else cloned
+        mo_val = _get_mo_val(cloned)
         if isinstance(mo_val, dict):
             if "MapObjectId" in mo_val:
                 _set_prop(mo_val, "MapObjectId", "NameProperty", obj_id)
             model = mo_val.get("Model")
             if isinstance(model, dict):
                 m_val = model.get("value", {}) if isinstance(model.get("value"), dict) else model
-                m_rd = _val(m_val.get("RawData"), {}) if isinstance(m_val, dict) else {}
+                m_raw_prop = m_val.get("RawData") if isinstance(m_val, dict) else None
+                m_rd = _decode_map_model_raw(_val(m_raw_prop, None))
                 if isinstance(m_rd, dict):
                     m_rd["instance_id"] = _to_guid(new_guid)
-                    m_rd["map_object_id"] = obj_id
+                    m_rd["concrete_model_instance_id"] = _to_guid(new_concrete_guid)
+                    if m_rd.get("__is_decoded_dict"):
+                        m_rd["map_object_id"] = obj_id
                     m_rd["base_camp_id_belong_to"] = _to_guid(resolved_base_id)
+                    if resolved_guild_id and resolved_guild_id != ZERO_GUID:
+                        m_rd["group_id_belong_to"] = _to_guid(resolved_guild_id)
                     m_rd["build_player_uid"] = _to_guid(ZERO_GUID)
-                    for tf_key in ("initial_transform_cache", "transform"):
+                    for tf_key in ("initital_transform_cache", "initial_transform_cache", "transform"):
                         tf = m_rd.get(tf_key)
                         if isinstance(tf, dict):
                             tf["translation"] = {"x": wx, "y": wy, "z": wz}
-                            tf["rotation"] = _apply_yaw_to_quat(tf.get("rotation") or {}, item_yaw + yaw_deg)
+                            if abs(item_pitch) > 0.01 or abs(item_roll) > 0.01:
+                                tf["rotation"] = _euler_to_quat(item_roll, item_pitch, item_yaw + yaw_deg)
+                            else:
+                                tf["rotation"] = _apply_yaw_to_quat(tf.get("rotation") or {}, item_yaw + yaw_deg)
+                            if isinstance(item_scale, dict):
+                                scale_key = "scale3d" if "scale3d" in tf else "scale"
+                                tf[scale_key] = {
+                                    "x": float(item_scale.get("x", 1.0) or 1.0),
+                                    "y": float(item_scale.get("y", 1.0) or 1.0),
+                                    "z": float(item_scale.get("z", 1.0) or 1.0),
+                                }
+                    if not m_rd.get("__is_decoded_dict") and isinstance(m_raw_prop, dict):
+                        encoded_model = _encode_map_model_raw(m_rd)
+                        m_raw_prop["value"] = {"values": tuple(encoded_model)}
             concrete = mo_val.get("ConcreteModel")
             if isinstance(concrete, dict):
                 c_val = concrete.get("value", {}) if isinstance(concrete.get("value"), dict) else concrete
-                c_rd = _val(c_val.get("RawData"), {}) if isinstance(c_val, dict) else {}
-                if isinstance(c_rd, dict) and "instance_id" in c_rd:
-                    c_rd["instance_id"] = _to_guid(str(uuid.uuid4()))
+                c_raw_prop = c_val.get("RawData") if isinstance(c_val, dict) else None
+                c_raw_val = _val(c_raw_prop, None)
+                if isinstance(c_raw_val, dict) and "instance_id" in c_raw_val:
+                    c_raw_val["instance_id"] = _to_guid(new_concrete_guid)
+                    if "model_instance_id" in c_raw_val:
+                        c_raw_val["model_instance_id"] = _to_guid(new_guid)
+                elif isinstance(c_raw_prop, dict):
+                    c_bytes = _as_raw_bytes(c_raw_val)
+                    if c_bytes and len(c_bytes) >= 32:
+                        from palworld_save_tools.archive import FArchiveWriter
+                        cw = FArchiveWriter()
+                        cw.guid(_to_guid(new_concrete_guid))
+                        cw.guid(_to_guid(new_guid))
+                        patched_c = cw.bytes() + c_bytes[32:]
+                        c_raw_prop["value"] = {"values": tuple(patched_c)}
                 if isinstance(c_val, dict):
                     for me in _get_array_values(c_val.get("ModuleMap")):
                         if not isinstance(me, dict):
                             continue
-                        me_rd = _val((me.get("value") or {}).get("RawData"), {})
-                        if isinstance(me_rd, dict) and "target_container_id" in me_rd:
-                            me_rd["target_container_id"] = _to_guid(str(uuid.uuid4()))
+                        mkey = str(me.get("key") or "")
+                        me_raw_prop = (me.get("value") or {}).get("RawData")
+                        me_rd = _decode_module_raw(mkey, _val(me_raw_prop, None))
+                        if not isinstance(me_rd, dict):
+                            continue
+                        dirty_mod = False
+                        if "target_container_id" in me_rd:
+                            new_cid = str(uuid.uuid4())
+                            me_rd["target_container_id"] = _to_guid(new_cid)
+                            dirty_mod = True
+                            if "itemcontainer" in mkey.lower():
+                                new_ic = _create_item_container_entry(
+                                    item_containers_list,
+                                    new_cid,
+                                    slot_count=int(desired_slot_count or 24),
+                                    group_id=resolved_guild_id or None,
+                                )
+                                item_containers_list.append(new_ic)
+                                new_cid_low = new_cid.lower()
+                                item_containers_by_id[new_cid_low] = new_ic
+                                if is_storage and populate_containers and desired_items:
+                                    _write_item_container(item_containers_by_id, new_cid_low, desired_items)
+                        if strip_passcodes and "passwordlock" in mkey.lower():
+                            me_rd["lock_state"] = 0
+                            me_rd["password"] = ""
+                            me_rd["player_infos"] = []
+                            dirty_mod = True
+                        if dirty_mod and not me_rd.get("__is_decoded_dict") and isinstance(me_raw_prop, dict):
+                            encoded_mod = _encode_module_raw(mkey, me_rd)
+                            if encoded_mod:
+                                me_raw_prop["value"] = {"values": tuple(encoded_mod)}
         return cloned, new_guid
 
     rebound_guids: List[str] = []
     appended_count = 0
     total_items = 0
+    pasted_palbox_gid: Optional[str] = None
 
     has_palbox = any(
         "palbox" in str(entry.get("structureId") or entry.get("objectType") or "").lower()
@@ -5216,29 +6122,39 @@ def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) 
         if isinstance(entry, dict)
     )
     if new_base_info and not has_palbox:
-        palbox_tpl = template_by_id.get("PalBox") or template_by_id.get("ItemBox") or fallback_template
+        palbox_tpl = template_by_id.get("PalBoxV2") or template_by_id.get("PalBox") or template_by_id.get("ItemBox") or fallback_template
         if palbox_tpl is not None:
-            palbox_cloned, palbox_gid = _clone_and_rebind("PalBox", 0.0, 0.0, 0.0, 0.0)
+            palbox_id = (
+                "PalBoxV2" if "PalBoxV2" in template_by_id else ("PalBox" if "PalBox" in template_by_id else "PalBoxV2")
+            )
+            palbox_cloned, palbox_gid = _clone_and_rebind(palbox_id, 0.0, 0.0, 0.0, 0.0)
             if palbox_cloned is not None and isinstance(map_objects, list):
                 map_objects.append(palbox_cloned)
                 appended_count += 1
                 rebound_guids.append(palbox_gid)
+                pasted_palbox_gid = palbox_gid
 
     for entry in (blueprint.get("structures") or []):
         if not isinstance(entry, dict):
             continue
         total_items += 1
+        obj_id = str(entry.get("structureId") or entry.get("objectType") or "Structure")
         cloned, gid = _clone_and_rebind(
-            str(entry.get("structureId") or entry.get("objectType") or "Structure"),
+            obj_id,
             float(entry.get("localX", 0.0) or 0.0),
             float(entry.get("localY", 0.0) or 0.0),
             float(entry.get("localZ", 0.0) or 0.0),
             float(entry.get("yawRotation", 0.0) or 0.0),
+            float(entry.get("pitchRotation", 0.0) or 0.0),
+            float(entry.get("rollRotation", 0.0) or 0.0),
+            entry.get("scale") if isinstance(entry.get("scale"), dict) else None,
         )
         rebound_guids.append(gid)
         if cloned is not None and isinstance(map_objects, list):
             map_objects.append(cloned)
             appended_count += 1
+            if "palbox" in obj_id.lower() and pasted_palbox_gid is None:
+                pasted_palbox_gid = gid
 
     for entry in (blueprint.get("workstations") or []):
         if not isinstance(entry, dict):
@@ -5250,6 +6166,9 @@ def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) 
             float(entry.get("localY", 0.0) or 0.0),
             float(entry.get("localZ", 0.0) or 0.0),
             float(entry.get("yawRotation", 0.0) or 0.0),
+            float(entry.get("pitchRotation", 0.0) or 0.0),
+            float(entry.get("rollRotation", 0.0) or 0.0),
+            entry.get("scale") if isinstance(entry.get("scale"), dict) else None,
         )
         rebound_guids.append(gid)
         if cloned is not None and isinstance(map_objects, list):
@@ -5266,12 +6185,57 @@ def _paste_base_blueprint(save_dir: str, out_dir: str, payload: Dict[str, Any]) 
             float(entry.get("localY", 0.0) or 0.0),
             float(entry.get("localZ", 0.0) or 0.0),
             float(entry.get("yawRotation", 0.0) or 0.0),
+            float(entry.get("pitchRotation", 0.0) or 0.0),
+            float(entry.get("rollRotation", 0.0) or 0.0),
+            entry.get("scale") if isinstance(entry.get("scale"), dict) else None,
+            is_storage=True,
+            desired_items=entry.get("items") if isinstance(entry.get("items"), list) else None,
+            desired_slot_count=int(entry.get("slotCount") or 24),
         )
         rebound_guids.append(gid)
         if cloned is not None and isinstance(map_objects, list):
             map_objects.append(cloned)
             appended_count += 1
 
+    if pasted_palbox_gid and isinstance(target_bc_entry, dict):
+        tbc_val = target_bc_entry.get("value", {})
+        tbc_raw_prop = tbc_val.get("RawData") if isinstance(tbc_val, dict) else None
+        tbc_dec = _decode_base_camp_raw(_val(tbc_raw_prop, None))
+        if isinstance(tbc_dec, dict):
+            tbc_dec["owner_map_object_instance_id"] = _to_guid(pasted_palbox_gid)
+            if tbc_dec.get("__is_decoded_dict") is False and isinstance(tbc_raw_prop, dict):
+                tbc_raw_prop["value"] = {"values": tuple(_encode_base_camp_raw(tbc_dec))}
+            elif tbc_dec.get("__is_decoded_dict") and isinstance(tbc_raw_prop, dict) and isinstance(tbc_raw_prop.get("value"), dict):
+                tbc_raw_prop["value"]["owner_map_object_instance_id"] = _to_guid(pasted_palbox_gid)
+        if resolved_guild_id and resolved_guild_id != ZERO_GUID:
+            for g in _get_array_values(wsd.get("GroupSaveDataMap")):
+                if not isinstance(g, dict) or _uuid_str(g.get("key")).lower() != resolved_guild_id:
+                    continue
+                g_val = g.get("value", {})
+                g_type = str(_val(g_val.get("GroupType"), ""))
+                rd_wrap = g_val.get("RawData") if isinstance(g_val, dict) else None
+                rd_val = rd_wrap.get("value") if isinstance(rd_wrap, dict) else None
+                is_raw_bytes = isinstance(rd_val, dict) and "values" in rd_val
+                g_rd = None
+                if is_raw_bytes:
+                    try:
+                        g_rd = group_raw.decode_bytes(group_reader, rd_val["values"], g_type)
+                    except Exception:
+                        g_rd = None
+                elif isinstance(rd_val, dict):
+                    g_rd = rd_val
+                if isinstance(g_rd, dict):
+                    pts = g_rd.get("map_object_instance_ids_base_camp_points")
+                    if not isinstance(pts, list):
+                        pts = []
+                        g_rd["map_object_instance_ids_base_camp_points"] = pts
+                    if not any(_uuid_str(p).lower() == pasted_palbox_gid.lower() for p in pts):
+                        pts.append(_to_guid(pasted_palbox_gid))
+                    if is_raw_bytes and isinstance(rd_val, dict):
+                        rd_val["values"] = [b for b in group_raw.encode_bytes(g_rd)]
+                break
+
+    _set_struct_array_values(item_containers_prop, item_containers_list)
     _set_struct_array_values(map_objects_prop, map_objects)
     _save_gvas(gvas, save_type, os.path.join(out_dir, "Level.sav"))
     return {

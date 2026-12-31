@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Download,
   FolderOpen,
   Gamepad2,
   Loader2,
@@ -12,6 +13,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { downloadLocalAppZip } from '../api/saveApi';
 import type { SaveDiagnostic, SaveHealthStatus, SavePlatform } from '../types/palstudio';
 
 interface PlatformSelectProps {
@@ -38,6 +40,9 @@ export function PlatformSelectView({
   const [folderPath, setFolderPath] = useState('');
   const [showManualPath, setShowManualPath] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [downloadingZip, setDownloadingZip] = useState(false);
+  const [zipPct, setZipPct] = useState<number | null>(null);
+  const [zipErr, setZipErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const folderRef = useRef<HTMLInputElement>(null);
 
@@ -374,10 +379,44 @@ export function PlatformSelectView({
         )}
       </div>
 
-      <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
-        <ShieldCheck className="h-3.5 w-3.5" />
-        <span>Timestamped backups are saved to backend/backups/ before reading or writing</span>
-      </p>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+        <p className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          <span>Timestamped backups are saved to backend/backups/ before reading or writing</span>
+        </p>
+        <button
+          type="button"
+          disabled={downloadingZip}
+          onClick={async () => {
+            setDownloadingZip(true);
+            setZipPct(0);
+            setZipErr(null);
+            try {
+              await downloadLocalAppZip((pct) => setZipPct(pct));
+            } catch (err) {
+              setZipErr(err instanceof Error ? err.message : 'Could not download zip.');
+            } finally {
+              setDownloadingZip(false);
+              setZipPct(null);
+            }
+          }}
+          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 disabled:opacity-50 dark:border-[#2d3548] dark:bg-[#141923] dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
+        >
+          {downloadingZip ? (
+            <Loader2 className="h-3 w-3 animate-spin" />
+          ) : (
+            <Download className="h-3 w-3" />
+          )}
+          <span>
+            {downloadingZip
+              ? zipPct !== null && zipPct > 0
+                ? `Downloading ${zipPct}%…`
+                : 'Packaging…'
+              : 'Download Local App (.zip)'}
+          </span>
+        </button>
+      </div>
+      {zipErr && <p className="mt-2 text-xs text-rose-500">{zipErr}</p>}
     </div>
   );
 }

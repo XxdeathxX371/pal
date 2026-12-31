@@ -562,7 +562,15 @@ export function transformAndCheckBlueprint(
     ly: number,
     lz: number,
     itemYaw: number,
-    explicitRadius?: number,
+    extra: {
+      buildingId?: string;
+      pitchRotation?: number;
+      rollRotation?: number;
+      scale?: { x: number; y: number; z: number };
+      explicitRadius?: number;
+      storageIndex?: number;
+      inclusionSource?: 'belong_to_base' | 'proximity_fallback';
+    } = {},
   ) => {
     const { rx, ry } = rotateLocalOffset(lx, ly, yawDeg);
     const finalLocalX = rx + nudgeX;
@@ -571,6 +579,7 @@ export function transformAndCheckBlueprint(
     items.push({
       id,
       label,
+      buildingId: extra.buildingId,
       category,
       localX: Math.round(finalLocalX),
       localY: Math.round(finalLocalY),
@@ -579,34 +588,37 @@ export function transformAndCheckBlueprint(
       worldY: Math.round(targetOrigin.y + finalLocalY),
       worldZ: Math.round(targetOrigin.z + finalLocalZ),
       yawRotation: ((itemYaw + yawDeg) % 360 + 360) % 360,
-      radiusCm: explicitRadius ?? classifyStructureRadius(label, category),
+      pitchRotation: extra.pitchRotation,
+      rollRotation: extra.rollRotation,
+      scale: extra.scale,
+      radiusCm: extra.explicitRadius ?? classifyStructureRadius(extra.buildingId || label, category),
+      storageIndex: extra.storageIndex,
+      inclusionSource: extra.inclusionSource,
     });
   };
 
   blueprint.structures.forEach((s, idx) => {
     const cat: BlueprintItemCategory = s.category ?? 'structure';
-    pushItem(
-      `s-${idx}`,
-      s.structureId || s.objectType || 'Structure',
-      cat,
-      s.localX,
-      s.localY,
-      s.localZ,
-      s.yawRotation,
-      s.radiusCm,
-    );
+    const bid = s.structureId || s.objectType || 'Structure';
+    pushItem(`s-${idx}`, bid, cat, s.localX, s.localY, s.localZ, s.yawRotation, {
+      buildingId: bid,
+      pitchRotation: s.pitchRotation,
+      rollRotation: s.rollRotation,
+      scale: s.scale,
+      explicitRadius: s.radiusCm,
+      inclusionSource: s.inclusionSource,
+    });
   });
 
   blueprint.workstations.forEach((w, idx) => {
-    pushItem(
-      `w-${idx}`,
-      w.workstationId || 'Workstation',
-      'workstation',
-      w.localX,
-      w.localY,
-      w.localZ,
-      w.yawRotation,
-    );
+    const bid = w.workstationId || 'Workstation';
+    pushItem(`w-${idx}`, bid, 'workstation', w.localX, w.localY, w.localZ, w.yawRotation, {
+      buildingId: bid,
+      pitchRotation: w.pitchRotation,
+      rollRotation: w.rollRotation,
+      scale: w.scale,
+      inclusionSource: w.inclusionSource,
+    });
   });
 
   (blueprint.storageGroups ?? []).forEach((st, idx) => {
@@ -618,6 +630,14 @@ export function transformAndCheckBlueprint(
       st.localY,
       st.localZ,
       st.yawRotation,
+      {
+        buildingId: st.containerKey || st.label,
+        pitchRotation: st.pitchRotation,
+        rollRotation: st.rollRotation,
+        scale: st.scale,
+        storageIndex: idx,
+        inclusionSource: st.inclusionSource,
+      },
     );
   });
 
@@ -826,6 +846,21 @@ export function parseAndSanitizeBlueprint(raw: unknown): { ok: true; blueprint: 
   };
 
   const num = (v: unknown, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+  const sanitizeScale = (raw: unknown): { x: number; y: number; z: number } | undefined => {
+    if (!raw || typeof raw !== 'object') return undefined;
+    const sc = raw as Record<string, unknown>;
+    const x = num(sc.x, 1);
+    const y = num(sc.y, 1);
+    const z = num(sc.z, 1);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return undefined;
+    return {
+      x: Math.max(0.05, Math.min(20, x)),
+      y: Math.max(0.05, Math.min(20, y)),
+      z: Math.max(0.05, Math.min(20, z)),
+    };
+  };
+  const sanitizeSource = (raw: unknown): 'belong_to_base' | 'proximity_fallback' | undefined =>
+    raw === 'proximity_fallback' || raw === 'belong_to_base' ? raw : undefined;
 
   const originRaw = (obj.originOffset || {}) as Record<string, unknown>;
   const sanitizedStorageGroups = storageGroups.map((st) => {
@@ -835,10 +870,14 @@ export function parseAndSanitizeBlueprint(raw: unknown): { ok: true; blueprint: 
       localY: num(r.localY),
       localZ: num(r.localZ),
       yawRotation: num(r.yawRotation),
+      pitchRotation: typeof r.pitchRotation === 'number' ? num(r.pitchRotation) : undefined,
+      rollRotation: typeof r.rollRotation === 'number' ? num(r.rollRotation) : undefined,
+      scale: sanitizeScale(r.scale),
       containerKey: String(r.containerKey || 'Storage'),
       label: String(r.label || r.containerKey || 'Storage'),
       slotCount: num(r.slotCount, 24),
       items: sanitizeStorageItems(r.items),
+      inclusionSource: sanitizeSource(r.inclusionSource),
       properties: r.properties ? cleanProps(r.properties) : undefined,
     };
   });
@@ -892,10 +931,14 @@ export function parseAndSanitizeBlueprint(raw: unknown): { ok: true; blueprint: 
         localY: num(r.localY),
         localZ: num(r.localZ),
         yawRotation: num(r.yawRotation),
+        pitchRotation: typeof r.pitchRotation === 'number' ? num(r.pitchRotation) : undefined,
+        rollRotation: typeof r.rollRotation === 'number' ? num(r.rollRotation) : undefined,
+        scale: sanitizeScale(r.scale),
         structureId: String(r.structureId || r.objectType || 'Structure'),
         objectType: String(r.objectType || r.structureId || 'Structure'),
         category: cat,
         radiusCm: typeof r.radiusCm === 'number' ? r.radiusCm : undefined,
+        inclusionSource: sanitizeSource(r.inclusionSource),
         properties: cleanProps(r.properties),
       };
     }),
@@ -906,8 +949,12 @@ export function parseAndSanitizeBlueprint(raw: unknown): { ok: true; blueprint: 
         localY: num(r.localY),
         localZ: num(r.localZ),
         yawRotation: num(r.yawRotation),
+        pitchRotation: typeof r.pitchRotation === 'number' ? num(r.pitchRotation) : undefined,
+        rollRotation: typeof r.rollRotation === 'number' ? num(r.rollRotation) : undefined,
+        scale: sanitizeScale(r.scale),
         workstationId: String(r.workstationId || 'Workstation'),
         assignedPalTemplateId: r.assignedPalTemplateId ? String(r.assignedPalTemplateId) : undefined,
+        inclusionSource: sanitizeSource(r.inclusionSource),
         properties: r.properties ? cleanProps(r.properties) : undefined,
       };
     }),
@@ -928,10 +975,72 @@ export function parseAndSanitizeBlueprint(raw: unknown): { ok: true; blueprint: 
     includesChestItems:
       Boolean(obj.includesChestItems) ||
       sanitizedStorageGroups.some((st) => (st.items?.length ?? 0) > 0),
+    proximityIncludedCount:
+      typeof obj.proximityIncludedCount === 'number' && Number.isFinite(obj.proximityIncludedCount)
+        ? Math.max(0, Math.floor(obj.proximityIncludedCount))
+        : undefined,
+    baseRadiusCm:
+      typeof obj.baseRadiusCm === 'number' && Number.isFinite(obj.baseRadiusCm)
+        ? obj.baseRadiusCm
+        : undefined,
     ownershipStripped: true,
   };
 
   return { ok: true, blueprint };
+}
+
+/**
+ * Parse either a single BaseBlueprint JSON object or a `palforge-blueprint-library` v1 bundle.
+ * Shared by both file picker and Raw JSON paste inputs.
+ */
+export function parseBlueprintBundleOrSingle(
+  parsed: unknown,
+):
+  | { kind: 'single'; ok: true; blueprint: BaseBlueprint }
+  | {
+      kind: 'library';
+      ok: true;
+      entries: Array<{ name: string; sourceBaseName?: string; blueprint: BaseBlueprint }>;
+    }
+  | { kind: 'error'; ok: false; error: string } {
+  if (
+    parsed &&
+    typeof parsed === 'object' &&
+    (parsed as { format?: unknown }).format === 'palforge-blueprint-library' &&
+    Array.isArray((parsed as { items?: unknown }).items)
+  ) {
+    const entries: Array<{ name: string; sourceBaseName?: string; blueprint: BaseBlueprint }> = [];
+    for (const entry of (parsed as { items: unknown[] }).items) {
+      if (!entry || typeof entry !== 'object') continue;
+      const rawBp = (entry as { blueprint?: unknown }).blueprint ?? entry;
+      const validated = parseAndSanitizeBlueprint(rawBp);
+      if (!validated.ok) continue;
+      const bp = validated.blueprint;
+      const name =
+        typeof (entry as { name?: unknown }).name === 'string' &&
+        (entry as { name: string }).name.trim()
+          ? (entry as { name: string }).name.trim()
+          : bp.blueprintName;
+      entries.push({
+        name,
+        sourceBaseName:
+          typeof (entry as { sourceBaseName?: unknown }).sourceBaseName === 'string'
+            ? (entry as { sourceBaseName: string }).sourceBaseName
+            : undefined,
+        blueprint: { ...bp, blueprintName: name },
+      });
+    }
+    if (entries.length === 0) {
+      return { kind: 'error', ok: false, error: 'No valid blueprints found in library JSON.' };
+    }
+    return { kind: 'library', ok: true, entries };
+  }
+
+  const single = parseAndSanitizeBlueprint(parsed);
+  if (!single.ok) {
+    return { kind: 'error', ok: false, error: single.error };
+  }
+  return { kind: 'single', ok: true, blueprint: single.blueprint };
 }
 
 /** Generate a clean synthetic preview blueprint for a guild base when offline/no Level.sav MapObject data is present. */

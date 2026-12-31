@@ -4,8 +4,10 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
+  Box,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -18,8 +20,10 @@ import {
   Loader2,
   MapPin,
   Move,
+  Pencil,
   RotateCcw,
   RotateCw,
+  Search,
   Shield,
   Trash2,
   Upload,
@@ -48,10 +52,14 @@ import {
   filterBlueprintForCopy,
   generateGuid,
   parseAndSanitizeBlueprint,
+  parseBlueprintBundleOrSingle,
   regenerateBlueprintGuids,
   transformAndCheckBlueprint,
 } from '../utils/blueprintEngine';
+import { safeLocalStorageGetJson, safeLocalStorageSetJson } from '../utils/storageQuota';
 import { deleteBaseFromWorld } from '../utils/worldOps';
+import { BasePreview3DModal } from './BasePreview3DModal';
+import { BlueprintPreview3D } from './BlueprintPreview3D';
 
 export type BlueprintPanelTab = 'actions' | 'export' | 'import' | 'move';
 export type ExportPreset = BlueprintPreset;
@@ -104,22 +112,13 @@ const PRESET_LABELS: Record<BlueprintPreset, { short: string; hint: string }> = 
 };
 
 function loadLibrary(): LibraryBlueprintItem[] {
-  try {
-    const raw = localStorage.getItem(LIBRARY_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  const parsed = safeLocalStorageGetJson<unknown>(LIBRARY_STORAGE_KEY, []);
+  return Array.isArray(parsed) ? (parsed as LibraryBlueprintItem[]) : [];
 }
 
-function saveLibrary(items: LibraryBlueprintItem[]) {
-  try {
-    localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(items.slice(0, 30)));
-  } catch {
-    // Ignore storage quota errors
-  }
+function saveLibrary(items: LibraryBlueprintItem[]): { ok: boolean; error?: string } {
+  const res = safeLocalStorageSetJson(LIBRARY_STORAGE_KEY, items.slice(0, 30));
+  return { ok: res.ok, error: res.error };
 }
 
 function triggerJsonDownload(obj: unknown, filename: string) {
@@ -179,7 +178,24 @@ export function MapBaseBlueprintPanel({
 
   // Saved blueprint library
   const [library, setLibrary] = useState<LibraryBlueprintItem[]>(() => loadLibrary());
+  const [librarySearch, setLibrarySearch] = useState('');
+  const [selectedLibraryId, setSelectedLibraryId] = useState<string>('');
+  const [editingLibraryId, setEditingLibraryId] = useState<string | null>(null);
+  const [editingLibraryName, setEditingLibraryName] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Embedded 3D / 2D preview state for import tab & full 3D modal trigger
+  const [previewModalTarget, setPreviewModalTarget] = useState<'base' | 'import' | null>(null);
+  const [importPreviewMode, setImportPreviewMode] = useState<'3d' | '2d'>('2d');
+  const [selectedBaseBp, setSelectedBaseBp] = useState<BaseBlueprint | null>(null);
+  const [selectedBaseBpLoading, setSelectedBaseBpLoading] = useState(false);
+  const [selectedBaseBpError, setSelectedBaseBpError] = useState<string | null>(null);
+  const basePreviewCacheRef = useRef<Record<string, BaseBlueprint>>({});
+
+  // Invalidate cached 3D base blueprints whenever the world state mutates
+  useEffect(() => {
+    basePreviewCacheRef.current = {};
+  }, [world]);
 
   // Export / Copy tab state (defaults to 'configured' preset)
   const [exportName, setExportName] = useState('');
@@ -270,8 +286,9 @@ export function MapBaseBlueprintPanel({
     setBuildOptions((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const selectLoadedBlueprint = (bp: BaseBlueprint) => {
+  const selectLoadedBlueprint = (bp: BaseBlueprint, libraryId = '') => {
     setLoadedBp(bp);
+    setSelectedLibraryId(libraryId);
     setBuildOptions((prev) => buildOptionsFromCopyOptions(bp, prev));
     setNewBaseName(`${bp.blueprintName} (Copy)`);
   };
@@ -287,44 +304,44 @@ export function MapBaseBlueprintPanel({
         .flatMap((g) => g.bases)
         .find((b) => (b.baseId || b.id) === base.baseId) ?? null;
 
-    const syntheticFallback = () =>
-      buildBlueprintFromGuildBase(
-        name,
-        { x: base.wx, y: base.wy, z: base.wz },
-        (guildBase?.storageContainers ?? []).map((sc) => ({
-          key: sc.key,
-          label: sc.label,
-          slotCount: sc.slotCount,
-          items: sc.slots?.map((s) => ({
-            slotIndex: s.slotIndex,
-            itemId: s.itemId,
-            quantity: s.quantity,
-          })),
-        })),
-      );
-
     let bp: BaseBlueprint;
 
     if (world?.sessionId) {
-      try {
-        const res = await exportBaseBlueprint({
-          sessionId: world.sessionId,
-          baseId: base.baseId,
-          blueprintName: name,
-          author: 'PalForge',
-          options: opts as unknown as Record<string, unknown>,
-        });
-        if (res.ok) {
-          const parsed = parseAndSanitizeBlueprint(res.blueprint);
-          bp = parsed.ok ? { ...parsed.blueprint } : syntheticFallback();
-        } else {
-          bp = syntheticFallback();
-        }
-      } catch {
-        bp = syntheticFallback();
+      const res = await exportBaseBlueprint({
+        sessionId: world.sessionId,
+        baseId: base.baseId,
+        blueprintName: name,
+        author: 'PalForge',
+        options: opts as unknown as Record<string, unknown>,
+      });
+      if (!res.ok) {
+        throw new Error(res.error || `Failed to extract structures for "${base.name}".`);
       }
+      const parsed = parseAndSanitizeBlueprint(res.blueprint);
+      if (!parsed.ok) {
+        throw new Error(parsed.error || `Extracted blueprint for "${base.name}" was invalid.`);
+      }
+      bp = { ...parsed.blueprint };
     } else {
-      bp = syntheticFallback();
+      bp = {
+        ...buildBlueprintFromGuildBase(
+          name,
+          { x: base.wx, y: base.wy, z: base.wz },
+          (guildBase?.storageContainers ?? []).map((sc) => ({
+            key: sc.key,
+            label: sc.label,
+            slotCount: sc.slotCount,
+            items: sc.slots?.map((s) => ({
+              slotIndex: s.slotIndex,
+              itemId: s.itemId,
+              quantity: s.quantity,
+            })),
+          })),
+        ),
+        isSyntheticFallback: true,
+        extractionWarning:
+          'Offline preview only — load a save folder on the server to extract real base structures and chests.',
+      };
     }
 
     if (world) {
@@ -356,13 +373,19 @@ export function MapBaseBlueprintPanel({
     };
     const next = [item, ...library].slice(0, 30);
     setLibrary(next);
-    saveLibrary(next);
+    const saved = saveLibrary(next);
+    if (!saved.ok && saved.error) {
+      notify(saved.error);
+      setExportError(saved.error);
+    }
     return item;
   };
 
   const handleQuickCopyBase = async () => {
     if (!selectedBase) return;
     setExportBusy(true);
+    setExportError(null);
+    setPasteErr(null);
     try {
       const bp = await buildCurrentBlueprint(
         selectedBase,
@@ -370,8 +393,11 @@ export function MapBaseBlueprintPanel({
         exportOptions,
         exportPreset,
       );
-      addBlueprintToLibrary(bp, exportPreset);
-      selectLoadedBlueprint(bp);
+      let libId = '';
+      if (!bp.isSyntheticFallback) {
+        libId = addBlueprintToLibrary(bp, exportPreset).id;
+      }
+      selectLoadedBlueprint(bp, libId);
       try {
         await navigator.clipboard.writeText(JSON.stringify(bp, null, 2));
       } catch {
@@ -379,9 +405,19 @@ export function MapBaseBlueprintPanel({
       }
       setCopiedId(selectedBase.baseId);
       setTimeout(() => setCopiedId(null), 1800);
-      notify(`Copied "${selectedBase.name}" (${PRESET_LABELS[exportPreset].short}) to library & clipboard.`);
+      if (bp.isSyntheticFallback) {
+        notify(bp.extractionWarning || `Preview-only copy created for "${selectedBase.name}".`);
+        setPasteErr(bp.extractionWarning || 'Preview-only blueprint — live structure extraction unavailable.');
+      } else {
+        notify(`Copied "${selectedBase.name}" (${PRESET_LABELS[exportPreset].short}) to library & clipboard.`);
+      }
       onChangeTab('import');
       onTogglePickOnMap(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : `Failed to copy "${selectedBase.name}".`;
+      setExportError(msg);
+      setPasteErr(msg);
+      notify(msg);
     } finally {
       setExportBusy(false);
     }
@@ -402,26 +438,35 @@ export function MapBaseBlueprintPanel({
     try {
       const finalName = exportName.trim() || `${selectedBase.name} Blueprint`;
       const bp = await buildCurrentBlueprint(selectedBase, finalName, exportOptions, exportPreset);
-      if (saveToLibraryDest) {
-        addBlueprintToLibrary(bp, exportPreset);
+      let libId = '';
+      if (saveToLibraryDest && !bp.isSyntheticFallback) {
+        libId = addBlueprintToLibrary(bp, exportPreset).id;
       }
-      if (exportToFileDest) {
+      if (exportToFileDest && !bp.isSyntheticFallback) {
         const filename = `${finalName.replace(/[^a-z0-9_-]+/gi, '_').toLowerCase() || 'base'}.blueprint.json`;
         triggerJsonDownload(bp, filename);
       }
-      setLoadedBp(bp);
-      setBuildOptions((prev) => buildOptionsFromCopyOptions(bp, prev));
+      selectLoadedBlueprint(bp, libId);
       setNewBaseName(`${finalName} (Copy)`);
-      const destLabel =
-        saveToLibraryDest && exportToFileDest
-          ? 'library & downloaded file'
-          : saveToLibraryDest
-            ? 'library'
-            : 'downloaded file';
-      setExportStatus(`Exported "${finalName}" to ${destLabel}.`);
-      notify(`Exported blueprint "${finalName}" (${PRESET_LABELS[exportPreset].short}).`);
+      if (bp.isSyntheticFallback) {
+        setExportError(
+          bp.extractionWarning || 'Cannot save a preview-only fallback blueprint to the library.',
+        );
+        notify(bp.extractionWarning || 'Structure extraction requires an active server session.');
+      } else {
+        const destLabel =
+          saveToLibraryDest && exportToFileDest
+            ? 'library & downloaded file'
+            : saveToLibraryDest
+              ? 'library'
+              : 'downloaded file';
+        setExportStatus(`Exported "${finalName}" to ${destLabel}.`);
+        notify(`Exported blueprint "${finalName}" (${PRESET_LABELS[exportPreset].short}).`);
+      }
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Export failed.');
+      const msg = err instanceof Error ? err.message : 'Export failed.';
+      setExportError(msg);
+      notify(msg);
     } finally {
       setExportBusy(false);
     }
@@ -434,17 +479,42 @@ export function MapBaseBlueprintPanel({
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
-      const res = parseAndSanitizeBlueprint(parsed);
-      if (!res.ok) {
-        setPasteErr(res.error);
+      const result = parseBlueprintBundleOrSingle(parsed);
+      if (!result.ok) {
+        setPasteErr(result.error);
         return;
       }
-      const bp = res.blueprint;
-      selectLoadedBlueprint(bp);
+      if (result.kind === 'library') {
+        const imported: LibraryBlueprintItem[] = result.entries.map((entry) => ({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: entry.name,
+          savedAt: Date.now(),
+          preset: entry.blueprint.exportPreset ?? 'configured',
+          sourceBaseName: entry.sourceBaseName,
+          itemCount:
+            entry.blueprint.structures.length +
+            entry.blueprint.workstations.length +
+            (entry.blueprint.storageGroups?.length ?? 0),
+          blueprint: entry.blueprint,
+        }));
+        const next = [...imported, ...library].slice(0, 30);
+        setLibrary(next);
+        const saved = saveLibrary(next);
+        if (!saved.ok && saved.error) {
+          setPasteErr(saved.error);
+          notify(saved.error);
+          return;
+        }
+        setPasteMsg(`Imported ${imported.length} blueprint${imported.length === 1 ? '' : 's'} into your library.`);
+        notify(`Imported ${imported.length} blueprint${imported.length === 1 ? '' : 's'} into library.`);
+        return;
+      }
+      const bp = result.blueprint;
+      const savedItem = addBlueprintToLibrary(bp, bp.exportPreset ?? 'configured');
+      selectLoadedBlueprint(bp, savedItem.id);
       setNewBaseName(bp.blueprintName);
       setYawDeg(0);
       setNudgeZ(0);
-      addBlueprintToLibrary(bp, bp.exportPreset ?? 'configured');
       setPasteMsg(`Loaded "${bp.blueprintName}" — click anywhere on the map to place it.`);
       onTogglePickOnMap(true);
     } catch (err) {
@@ -457,17 +527,44 @@ export function MapBaseBlueprintPanel({
     setPasteMsg(null);
     try {
       const parsed = JSON.parse(rawJsonText);
-      const res = parseAndSanitizeBlueprint(parsed);
-      if (!res.ok) {
-        setPasteErr(res.error);
+      const result = parseBlueprintBundleOrSingle(parsed);
+      if (!result.ok) {
+        setPasteErr(result.error);
         return;
       }
-      const bp = res.blueprint;
-      selectLoadedBlueprint(bp);
+      if (result.kind === 'library') {
+        const imported: LibraryBlueprintItem[] = result.entries.map((entry) => ({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: entry.name,
+          savedAt: Date.now(),
+          preset: entry.blueprint.exportPreset ?? 'configured',
+          sourceBaseName: entry.sourceBaseName,
+          itemCount:
+            entry.blueprint.structures.length +
+            entry.blueprint.workstations.length +
+            (entry.blueprint.storageGroups?.length ?? 0),
+          blueprint: entry.blueprint,
+        }));
+        const next = [...imported, ...library].slice(0, 30);
+        setLibrary(next);
+        const saved = saveLibrary(next);
+        if (!saved.ok && saved.error) {
+          setPasteErr(saved.error);
+          notify(saved.error);
+          return;
+        }
+        setRawJsonOpen(false);
+        setRawJsonText('');
+        setPasteMsg(`Imported ${imported.length} blueprint${imported.length === 1 ? '' : 's'} from library JSON.`);
+        notify(`Imported ${imported.length} blueprint${imported.length === 1 ? '' : 's'} from library JSON.`);
+        return;
+      }
+      const bp = result.blueprint;
+      const savedItem = addBlueprintToLibrary(bp, bp.exportPreset ?? 'configured');
+      selectLoadedBlueprint(bp, savedItem.id);
       setNewBaseName(bp.blueprintName);
       setRawJsonOpen(false);
       setRawJsonText('');
-      addBlueprintToLibrary(bp, bp.exportPreset ?? 'configured');
       setPasteMsg(`Imported "${bp.blueprintName}" from JSON.`);
       onTogglePickOnMap(true);
     } catch (err) {
@@ -478,8 +575,88 @@ export function MapBaseBlueprintPanel({
   const handleDeleteLibraryItem = (id: string) => {
     const next = library.filter((item) => item.id !== id);
     setLibrary(next);
-    saveLibrary(next);
+    const saved = saveLibrary(next);
+    if (!saved.ok && saved.error) notify(saved.error);
+    if (selectedLibraryId === id) {
+      setSelectedLibraryId('');
+    }
+    if (editingLibraryId === id) {
+      setEditingLibraryId(null);
+      setEditingLibraryName('');
+    }
   };
+
+  const handleRenameLibraryItem = (id: string) => {
+    const trimmed = editingLibraryName.trim();
+    if (!trimmed) {
+      setEditingLibraryId(null);
+      return;
+    }
+    const next = library.map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            name: trimmed,
+            blueprint: { ...item.blueprint, blueprintName: trimmed },
+          }
+        : item,
+    );
+    setLibrary(next);
+    const saved = saveLibrary(next);
+    if (!saved.ok && saved.error) notify(saved.error);
+    setEditingLibraryId(null);
+    setEditingLibraryName('');
+    notify(`Renamed blueprint to "${trimmed}".`);
+  };
+
+  const handleDuplicateLibraryItem = (item: LibraryBlueprintItem) => {
+    const copyName = `${item.name} (Copy)`;
+    const dup: LibraryBlueprintItem = {
+      ...item,
+      id: generateGuid(),
+      name: copyName,
+      savedAt: Date.now(),
+      blueprint: {
+        ...item.blueprint,
+        blueprintName: copyName,
+        createdTimestamp: Date.now(),
+      },
+    };
+    const next = [dup, ...library].slice(0, 30);
+    setLibrary(next);
+    const saved = saveLibrary(next);
+    if (!saved.ok && saved.error) {
+      setPasteErr(saved.error);
+      notify(saved.error);
+      return;
+    }
+    notify(`Duplicated "${item.name}".`);
+  };
+
+  const handleExportAllLibrary = () => {
+    if (library.length === 0) return;
+    triggerJsonDownload(
+      {
+        format: 'palforge-blueprint-library',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        items: library,
+      },
+      `palforge-blueprint-library-${library.length}.json`,
+    );
+    notify(`Exported ${library.length} blueprint${library.length === 1 ? '' : 's'}.`);
+  };
+
+  const filteredLibrary = useMemo(() => {
+    const q = librarySearch.trim().toLowerCase();
+    if (!q) return library;
+    return library.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.preset.toLowerCase().includes(q) ||
+        (item.sourceBaseName?.toLowerCase().includes(q) ?? false),
+    );
+  }, [library, librarySearch]);
 
   const filteredBuildState = useMemo(() => {
     if (!loadedBp) return null;
@@ -503,6 +680,62 @@ export function MapBaseBlueprintPanel({
       baseRadiusCm: DEFAULT_BASE_RADIUS_CM,
     });
   }, [filteredBuildState, pasteMode, pickTarget, selectedBase, yawDeg, nudgeZ]);
+
+  // Load real base blueprint on demand when opening the 3D Base Preview modal
+  useEffect(() => {
+    if (!selectedBase || previewModalTarget !== 'base') {
+      return;
+    }
+    const cacheKey = `${world?.sessionId ?? 'local'}:${selectedBase.baseId}`;
+    const cached = basePreviewCacheRef.current[cacheKey];
+    if (cached) {
+      setSelectedBaseBp(cached);
+      setSelectedBaseBpError(null);
+      setSelectedBaseBpLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setSelectedBaseBpLoading(true);
+    setSelectedBaseBpError(null);
+    void buildCurrentBlueprint(
+      selectedBase,
+      selectedBase.name,
+      { ...DEFAULT_CONFIGURED_OPTIONS },
+      'full',
+    )
+      .then((bp) => {
+        if (cancelled) return;
+        basePreviewCacheRef.current[cacheKey] = bp;
+        setSelectedBaseBp(bp);
+        setSelectedBaseBpError(bp.extractionWarning ?? null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setSelectedBaseBp(null);
+        setSelectedBaseBpError(
+          err instanceof Error ? err.message : `Failed to load 3D preview for "${selectedBase.name}".`,
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setSelectedBaseBpLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedBase?.baseId, world?.sessionId, previewModalTarget]);
+
+  const selectedBasePreview = useMemo(() => {
+    if (!selectedBase || !selectedBaseBp) return null;
+    return transformAndCheckBlueprint(selectedBaseBp, {
+      yawDeg: 0,
+      nudgeX: 0,
+      nudgeY: 0,
+      nudgeZ: 0,
+      targetOrigin: { x: selectedBase.wx, y: selectedBase.wy, z: selectedBase.wz },
+      baseRadiusCm: DEFAULT_BASE_RADIUS_CM,
+    });
+  }, [selectedBase, selectedBaseBp]);
 
   const handleApplyCoordsInput = () => {
     const gx = Number(coordXInput);
@@ -560,6 +793,7 @@ export function MapBaseBlueprintPanel({
         };
       }),
     }));
+    basePreviewCacheRef.current = {};
     onTogglePickOnMap(false);
     notify(`Moved "${selectedBase.name}" to (${g.x}, ${g.y}).`);
     onFocusCoords(dest.wx, dest.wy, 90);
@@ -628,14 +862,36 @@ export function MapBaseBlueprintPanel({
             nudgeY: 0,
             nudgeZ,
             buildOptions: buildOptions as unknown as Record<string, unknown>,
+            world,
           });
           if (!res.ok) throw new Error(res.error);
           if (onUpdateWorld) {
             onUpdateWorld((prev) => {
-              const baseState = (res.world as WorldSaveState | undefined) ?? prev;
+              const baseState: WorldSaveState = res.world
+                ? {
+                    ...(res.world as WorldSaveState),
+                    sessionId: (res.world as WorldSaveState).sessionId ?? prev.sessionId,
+                    saveOrigin: (res.world as WorldSaveState).saveOrigin ?? prev.saveOrigin,
+                    backupPath: (res.world as WorldSaveState).backupPath ?? prev.backupPath,
+                    globalStoragePath:
+                      (res.world as WorldSaveState).globalStoragePath ?? prev.globalStoragePath,
+                  }
+                : prev;
+              let placedBaseIndex = 0;
+              outerPlaced: for (const g of baseState.guilds) {
+                for (const b of g.bases) {
+                  placedBaseIndex += 1;
+                  if ((b.baseId || b.id).toLowerCase() === newBaseId.toLowerCase()) {
+                    break outerPlaced;
+                  }
+                }
+              }
+              if (placedBaseIndex === 0) {
+                placedBaseIndex = baseState.guilds.reduce((acc, g) => acc + g.bases.length, 0) || 1;
+              }
               return applyBlueprintExtrasToWorld(baseState, filteredBp, buildOptions, {
                 guildId: targetGuild.id,
-                baseIndex: targetGuild.bases.length + 1,
+                baseIndex: placedBaseIndex,
                 ownerPlayerId: ownerId,
               }).nextWorld;
             });
@@ -645,8 +901,15 @@ export function MapBaseBlueprintPanel({
             throw new Error('World editor callback is unavailable.');
           }
           const regen = regenerateBlueprintGuids(filteredBp, newBaseId);
-          const newBaseIndex = targetGuild.bases.length + 1;
-          let extraSummary = '';
+          let newBaseIndex = 0;
+          for (const g of world.guilds) {
+            newBaseIndex += g.bases.length;
+            if (g.id === targetGuild.id) {
+              newBaseIndex += 1;
+              break;
+            }
+          }
+          if (newBaseIndex === 0) newBaseIndex = 1;
           onUpdateWorld((prev) => {
             const withBase: WorldSaveState = {
               ...prev,
@@ -704,6 +967,7 @@ export function MapBaseBlueprintPanel({
           });
         }
 
+        basePreviewCacheRef.current = {};
         onTogglePickOnMap(false);
         onSelectBase(newBaseId);
         onFocusCoords(dest.wx, dest.wy, 90);
@@ -733,11 +997,21 @@ export function MapBaseBlueprintPanel({
             nudgeY: 0,
             nudgeZ,
             buildOptions: buildOptions as unknown as Record<string, unknown>,
+            world,
           });
           if (!res.ok) throw new Error(res.error);
           if (onUpdateWorld) {
             onUpdateWorld((prev) => {
-              const baseState = (res.world as WorldSaveState | undefined) ?? prev;
+              const baseState: WorldSaveState = res.world
+                ? {
+                    ...(res.world as WorldSaveState),
+                    sessionId: (res.world as WorldSaveState).sessionId ?? prev.sessionId,
+                    saveOrigin: (res.world as WorldSaveState).saveOrigin ?? prev.saveOrigin,
+                    backupPath: (res.world as WorldSaveState).backupPath ?? prev.backupPath,
+                    globalStoragePath:
+                      (res.world as WorldSaveState).globalStoragePath ?? prev.globalStoragePath,
+                  }
+                : prev;
               return applyBlueprintExtrasToWorld(baseState, filteredBp, buildOptions, {
                 guildId: tgt.guildId,
                 baseIndex: tgt.baseIndex,
@@ -814,6 +1088,7 @@ export function MapBaseBlueprintPanel({
   const miniScale = (miniHalf - 10) / 4000;
 
   return (
+    <>
     <aside
       aria-label="Base Blueprint Panel"
       className="pointer-events-auto absolute top-3 bottom-3 left-3 z-30 flex w-[340px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-lg border border-[#2a3244] bg-[#1a1c22]/96 text-slate-200 shadow-2xl backdrop-blur-md"
@@ -940,6 +1215,23 @@ export function MapBaseBlueprintPanel({
                   </div>
                 </div>
 
+                {/* Base 3D Preview Button (launches full interactive 3D Placement Preview modal) */}
+                <button
+                  type="button"
+                  onClick={() => setPreviewModalTarget('base')}
+                  className="flex w-full items-center justify-center gap-2 rounded-md border border-sky-500/50 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 transition-colors hover:border-sky-400 hover:bg-sky-500/25 hover:text-white"
+                >
+                  <Box className="h-4 w-4 text-sky-400" />
+                  <span>3D Base Preview</span>
+                  {selectedBaseBp && (
+                    <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
+                      {selectedBaseBp.structures.length +
+                        selectedBaseBp.workstations.length +
+                        (selectedBaseBp.storageGroups?.length ?? 0)}
+                    </span>
+                  )}
+                </button>
+
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -1049,6 +1341,7 @@ export function MapBaseBlueprintPanel({
                               selectedBase.baseId,
                               deleteWorkerAction,
                             );
+                            basePreviewCacheRef.current = {};
                             onUpdateWorld(() => res.nextWorld);
                             setConfirmDeleteBase(false);
                             if (nextSelection) onSelectBase(nextSelection);
@@ -1069,68 +1362,172 @@ export function MapBaseBlueprintPanel({
 
             {/* Quick Library */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold text-slate-300">
                   Saved Blueprint Library ({library.length})
                 </span>
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-purple-300 hover:text-purple-200"
-                >
-                  <Upload className="h-3 w-3" />
-                  Import JSON
-                </button>
+                <div className="flex items-center gap-2">
+                  {library.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleExportAllLibrary}
+                      title="Export entire Blueprint Library as JSON"
+                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-sky-200"
+                    >
+                      <Download className="h-3 w-3" />
+                      Export All
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-purple-300 hover:text-purple-200"
+                  >
+                    <Upload className="h-3 w-3" />
+                    Import JSON
+                  </button>
+                </div>
               </div>
+              {library.length > 2 && (
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-500" />
+                  <input
+                    type="text"
+                    value={librarySearch}
+                    onChange={(e) => setLibrarySearch(e.target.value)}
+                    placeholder="Filter saved blueprints…"
+                    className="h-7 w-full rounded-md border border-[#2a2f3d] bg-[#13151b] pl-7 pr-6 text-[11px] text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
+                  />
+                  {librarySearch && (
+                    <button
+                      type="button"
+                      onClick={() => setLibrarySearch('')}
+                      aria-label="Clear blueprint search"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              )}
               {library.length === 0 ? (
                 <div className="rounded-md border border-dashed border-[#2f3546] p-3 text-center text-[11px] text-slate-500">
                   Copied or exported bases appear here for one-click pasting anywhere on the map.
                 </div>
+              ) : filteredLibrary.length === 0 ? (
+                <div className="rounded-md border border-dashed border-[#2f3546] p-3 text-center text-[11px] text-slate-500">
+                  No blueprints match &ldquo;{librarySearch}&rdquo;.
+                </div>
               ) : (
-                <div className="space-y-1.5">
-                  {library.slice(0, 6).map((item) => (
+                <div className="max-h-60 space-y-1.5 overflow-y-auto pr-0.5">
+                  {filteredLibrary.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-md border border-[#2a2f3d] bg-[#13151b] px-2.5 py-1.5"
+                      className="flex items-center justify-between gap-1.5 rounded-md border border-[#2a2f3d] bg-[#13151b] px-2.5 py-1.5"
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          selectLoadedBlueprint(item.blueprint);
-                          setNewBaseName(item.name);
-                          onChangeTab('import');
-                          onTogglePickOnMap(true);
-                        }}
-                        className="min-w-0 flex-1 text-left"
-                      >
-                        <div className="truncate text-xs font-semibold text-white">
-                          {item.name}
-                        </div>
-                        <div className="font-mono text-[10px] text-slate-400">
-                          {item.preset.toUpperCase()} · {item.itemCount} objs
-                        </div>
-                      </button>
-                      <button
-                        type="button"
-                        title="Download JSON"
-                        onClick={() =>
-                          triggerJsonDownload(
-                            item.blueprint,
-                            `${item.name.replace(/[^a-z0-9_-]+/gi, '_').toLowerCase()}.blueprint.json`,
-                          )
-                        }
-                        className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Delete from library"
-                        onClick={() => handleDeleteLibraryItem(item.id)}
-                        className="rounded p-1 text-slate-400 hover:bg-red-500/20 hover:text-red-300"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      {editingLibraryId === item.id ? (
+                        <form
+                          className="flex min-w-0 flex-1 items-center gap-1"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            handleRenameLibraryItem(item.id);
+                          }}
+                        >
+                          <input
+                            type="text"
+                            autoFocus
+                            value={editingLibraryName}
+                            onChange={(e) => setEditingLibraryName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Escape') {
+                                setEditingLibraryId(null);
+                                setEditingLibraryName('');
+                              }
+                            }}
+                            className="h-6 min-w-0 flex-1 rounded border border-purple-400 bg-[#0d0f14] px-1.5 text-xs text-white focus:outline-none"
+                          />
+                          <button
+                            type="submit"
+                            title="Save name"
+                            className="rounded p-1 text-emerald-400 hover:bg-emerald-500/20"
+                          >
+                            <Check className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Cancel rename"
+                            onClick={() => {
+                              setEditingLibraryId(null);
+                              setEditingLibraryName('');
+                            }}
+                            className="rounded p-1 text-slate-400 hover:bg-white/10"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectLoadedBlueprint(item.blueprint, item.id);
+                            setNewBaseName(item.name);
+                            onChangeTab('import');
+                            onTogglePickOnMap(true);
+                          }}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <div className="truncate text-xs font-semibold text-white">
+                            {item.name}
+                          </div>
+                          <div className="font-mono text-[10px] text-slate-400">
+                            {item.preset.toUpperCase()} · {item.itemCount} objs
+                          </div>
+                        </button>
+                      )}
+                      {editingLibraryId !== item.id && (
+                        <>
+                          <button
+                            type="button"
+                            title="Rename blueprint"
+                            onClick={() => {
+                              setEditingLibraryId(item.id);
+                              setEditingLibraryName(item.name);
+                            }}
+                            className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Duplicate blueprint"
+                            onClick={() => handleDuplicateLibraryItem(item)}
+                            className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                          >
+                            <Copy className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Download JSON"
+                            onClick={() =>
+                              triggerJsonDownload(
+                                item.blueprint,
+                                `${item.name.replace(/[^a-z0-9_-]+/gi, '_').toLowerCase()}.blueprint.json`,
+                              )
+                            }
+                            className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Delete from library"
+                            onClick={() => handleDeleteLibraryItem(item.id)}
+                            className="rounded p-1 text-slate-400 hover:bg-red-500/20 hover:text-red-300"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1329,12 +1726,20 @@ export function MapBaseBlueprintPanel({
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-slate-400">From Library</label>
                 <select
-                  value=""
+                  value={selectedLibraryId}
                     onChange={(e) => {
-                      const hit = library.find((x) => x.id === e.target.value);
+                      const nextId = e.target.value;
+                      setSelectedLibraryId(nextId);
+                      if (!nextId) {
+                        setLoadedBp(null);
+                        setPasteMsg(null);
+                        return;
+                      }
+                      const hit = library.find((x) => x.id === nextId);
                       if (hit) {
-                        selectLoadedBlueprint(hit.blueprint);
+                        selectLoadedBlueprint(hit.blueprint, hit.id);
                         setNewBaseName(`${hit.name}`);
+                        setPasteErr(null);
                         setPasteMsg(`Selected "${hit.name}" — click anywhere on the map to place.`);
                         onTogglePickOnMap(true);
                       }
@@ -1354,7 +1759,14 @@ export function MapBaseBlueprintPanel({
             {loadedBp && (
               <>
                 <div className="rounded-md border border-purple-500/35 bg-purple-500/10 px-2.5 py-2 text-[11px]">
-                  <div className="font-semibold text-white">{loadedBp.blueprintName}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-semibold text-white">{loadedBp.blueprintName}</div>
+                    {loadedBp.isSyntheticFallback && (
+                      <span className="rounded border border-amber-400/50 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-amber-300">
+                        Preview Only
+                      </span>
+                    )}
+                  </div>
                   <div className="font-mono text-[10px] text-purple-200">
                     {loadedBp.structures.length} struct · {loadedBp.workstations.length} work ·{' '}
                     {loadedBp.storageGroups?.length ?? 0} chests
@@ -1363,6 +1775,11 @@ export function MapBaseBlueprintPanel({
                     {(loadedBp.dimensionPals?.length ?? 0) > 0 && ` · ${loadedBp.dimensionPals?.length} DPS`}
                     {(loadedBp.guildChestItems?.length ?? 0) > 0 && ` · ${loadedBp.guildChestItems?.length} guild chest`}
                   </div>
+                  {loadedBp.extractionWarning && (
+                    <div className="mt-1 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-1 text-[10px] text-amber-200">
+                      {loadedBp.extractionWarning}
+                    </div>
+                  )}
                   {filteredBuildState && filteredBuildState.skippedUnknownCount > 0 && (
                     <div className="mt-1 font-mono text-[10px] text-amber-300">
                       Skipping {filteredBuildState.skippedUnknownCount} unrecognized/modded structures
@@ -1617,58 +2034,93 @@ export function MapBaseBlueprintPanel({
                     />
                   </div>
 
-                  {/* Compact footprint SVG */}
+                  {/* Compact 3D / 2D footprint preview */}
                   {preview && (
                     <div className="flex flex-col items-center gap-1.5 pt-1">
-                      <svg
-                        width={miniSize}
-                        height={miniSize}
-                        className="rounded border border-[#252c3e] bg-[#090d16]"
-                      >
-                        <circle
-                          cx={miniHalf}
-                          cy={miniHalf}
-                          r={DEFAULT_BASE_RADIUS_CM * miniScale}
-                          fill="rgba(59,130,246,0.08)"
-                          stroke="#3b82f6"
-                          strokeDasharray="4 3"
-                          strokeWidth={1.2}
+                      <div className="flex w-full items-center justify-between gap-2 text-[10px]">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewModalTarget('import')}
+                          className="inline-flex items-center gap-1 rounded border border-sky-500/45 bg-sky-500/15 px-2 py-1 font-semibold text-sky-200 hover:bg-sky-500/25 hover:text-white"
+                        >
+                          <Box className="h-3 w-3 text-sky-400" />
+                          <span>3D Preview</span>
+                        </button>
+                        <div className="flex items-center rounded border border-[#2f3648] bg-[#0d0f14] p-0.5 font-semibold">
+                          {(['2d', '3d'] as const).map((m) => (
+                            <button
+                              key={m}
+                              type="button"
+                              onClick={() => setImportPreviewMode(m)}
+                              className={`rounded px-1.5 py-0.5 uppercase transition-colors ${
+                                importPreviewMode === m
+                                  ? 'bg-[#2563eb] text-white'
+                                  : 'text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              {m}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {importPreviewMode === '3d' ? (
+                        <BlueprintPreview3D
+                          items={preview.items}
+                          active={activeTab === 'import' && importPreviewMode === '3d'}
+                          height={210}
+                          baseRadiusCm={DEFAULT_BASE_RADIUS_CM}
                         />
-                        <rect
-                          x={miniHalf - 4}
-                          y={miniHalf - 4}
-                          width={8}
-                          height={8}
-                          rx={1.5}
-                          fill="#38bdf8"
-                        />
-                        {preview.items.map((item) => {
-                          const cx = miniHalf + item.localX * miniScale;
-                          const cy = miniHalf + item.localY * miniScale;
-                          const r = Math.max(2.5, item.radiusCm * miniScale);
-                          const warn = Boolean(
-                            item.collision?.outOfBounds || item.collision?.overlappingWith?.length,
-                          );
-                          const color = warn
-                            ? '#f43f5e'
-                            : item.category === 'storage'
-                              ? '#10b981'
-                              : item.category === 'workstation'
-                                ? '#f59e0b'
-                                : '#38bdf8';
-                          return (
-                            <circle
-                              key={item.id}
-                              cx={cx}
-                              cy={cy}
-                              r={r}
-                              fill={`${color}55`}
-                              stroke={color}
-                              strokeWidth={1}
-                            />
-                          );
-                        })}
-                      </svg>
+                      ) : (
+                        <svg
+                          width={miniSize}
+                          height={miniSize}
+                          className="rounded border border-[#252c3e] bg-[#090d16]"
+                        >
+                          <circle
+                            cx={miniHalf}
+                            cy={miniHalf}
+                            r={DEFAULT_BASE_RADIUS_CM * miniScale}
+                            fill="rgba(59,130,246,0.08)"
+                            stroke="#3b82f6"
+                            strokeDasharray="4 3"
+                            strokeWidth={1.2}
+                          />
+                          <rect
+                            x={miniHalf - 4}
+                            y={miniHalf - 4}
+                            width={8}
+                            height={8}
+                            rx={1.5}
+                            fill="#38bdf8"
+                          />
+                          {preview.items.map((item) => {
+                            const cx = miniHalf + item.localX * miniScale;
+                            const cy = miniHalf + item.localY * miniScale;
+                            const r = Math.max(2.5, item.radiusCm * miniScale);
+                            const warn = Boolean(
+                              item.collision?.outOfBounds || item.collision?.overlappingWith?.length,
+                            );
+                            const color = warn
+                              ? '#f43f5e'
+                              : item.category === 'storage'
+                                ? '#10b981'
+                                : item.category === 'workstation'
+                                  ? '#f59e0b'
+                                  : '#38bdf8';
+                            return (
+                              <circle
+                                key={item.id}
+                                cx={cx}
+                                cy={cy}
+                                r={r}
+                                fill={`${color}55`}
+                                stroke={color}
+                                strokeWidth={1}
+                              />
+                            );
+                          })}
+                        </svg>
+                      )}
                       <div
                         className={`flex items-center gap-1 text-[10px] font-medium ${
                           preview.summary.hasAnyWarning ? 'text-amber-300' : 'text-emerald-300'
@@ -1868,5 +2320,35 @@ export function MapBaseBlueprintPanel({
         </div>
       )}
     </aside>
+    {previewModalTarget &&
+      typeof document !== 'undefined' &&
+      createPortal(
+        <BasePreview3DModal
+          open={Boolean(previewModalTarget)}
+          onClose={() => setPreviewModalTarget(null)}
+          title={
+            previewModalTarget === 'import'
+              ? loadedBp?.blueprintName || newBaseName || 'Blueprint'
+              : selectedBase?.name || 'Base'
+          }
+          blueprint={
+            previewModalTarget === 'import'
+              ? filteredBuildState?.blueprint ?? loadedBp
+              : selectedBaseBp
+          }
+          items={
+            previewModalTarget === 'import'
+              ? preview?.items ?? []
+              : selectedBasePreview?.items ?? []
+          }
+          loading={previewModalTarget === 'base' && selectedBaseBpLoading}
+          error={previewModalTarget === 'base' ? selectedBaseBpError : loadedBp?.extractionWarning ?? null}
+          yawDeg={previewModalTarget === 'import' ? yawDeg : 0}
+          nudgeZ={previewModalTarget === 'import' ? nudgeZ : 0}
+          baseRadiusCm={DEFAULT_BASE_RADIUS_CM}
+        />,
+        document.body,
+      )}
+    </>
   );
 }

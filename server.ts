@@ -8,6 +8,10 @@ import { ZipArchive } from 'archiver';
 import express from 'express';
 import multer from 'multer';
 
+if (process.argv.includes('--prod')) {
+  process.env.NODE_ENV = 'production';
+}
+
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const BRIDGE_BIN = process.env.PALFORGE_BRIDGE_BIN?.trim() || '';
@@ -107,6 +111,126 @@ function detectDirConflicts(session: SaveSession) {
 
 const sessions = new Map<string, SaveSession>();
 const gpsUploadPaths = new Map<string, string>();
+const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function getSessionMetaPath(sessionId: string): string {
+  if (!SESSION_ID_RE.test(sessionId)) {
+    throw Object.assign(new Error('Invalid session ID format.'), { code: 'SESSION_NOT_FOUND' });
+  }
+  return assertInsideDir(TEMP_ROOT, path.join(TEMP_ROOT, sessionId, 'session.json'));
+}
+
+function persistSession(session: SaveSession): void {
+  sessions.set(session.id, session);
+  try {
+    const metaPath = getSessionMetaPath(session.id);
+    fs.mkdirSync(path.dirname(metaPath), { recursive: true });
+    fs.writeFileSync(metaPath, JSON.stringify(session), 'utf8');
+  } catch (err) {
+    console.warn(`[session] Failed persisting session ${session.id}:`, err);
+  }
+}
+
+function getSession(sessionId: string | undefined | null): SaveSession | undefined {
+  if (!sessionId || !SESSION_ID_RE.test(sessionId)) return undefined;
+  const cached = sessions.get(sessionId);
+  if (cached) return cached;
+
+  try {
+    const metaPath = getSessionMetaPath(sessionId);
+    if (fs.existsSync(metaPath)) {
+      const parsed = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as SaveSession;
+      if (parsed && parsed.id === sessionId && typeof parsed.dirPath === 'string') {
+        const validDir = fs.existsSync(parsed.dirPath);
+        const validGps =
+          parsed.origin === 'gps_upload' &&
+          typeof parsed.globalStoragePath === 'string' &&
+          fs.existsSync(parsed.globalStoragePath);
+        if (validDir || validGps) {
+          sessions.set(sessionId, parsed);
+          return parsed;
+        }
+      }
+    }
+
+    const sessionRoot = assertInsideDir(TEMP_ROOT, path.join(TEMP_ROOT, sessionId));
+    const inDir = path.join(sessionRoot, 'in');
+    const outDir = path.join(sessionRoot, 'out');
+    const levelSav = findFileCaseInsensitive(inDir, 'level.sav');
+    if (levelSav) {
+      const dirPath = path.dirname(levelSav);
+      fs.mkdirSync(outDir, { recursive: true });
+      const gpsFile = findFileCaseInsensitive(inDir, 'globalpalstorage.sav');
+      const reconstructed: SaveSession = {
+        id: sessionId,
+        origin: 'upload',
+        dirPath,
+        outDirPath: outDir,
+        globalStoragePath: gpsFile,
+        createdAt: fs.statSync(levelSav).mtimeMs || Date.now(),
+      };
+      persistSession(reconstructed);
+      return reconstructed;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function getGpsUploadPath(gpsId: string | undefined | null): string | undefined {
+  if (!gpsId || !SESSION_ID_RE.test(gpsId)) return undefined;
+  const cached = gpsUploadPaths.get(gpsId);
+  if (cached && fs.existsSync(cached)) return cached;
+  try {
+    const gpsDir = path.join(TEMP_ROOT, '_gps');
+    const candidate = assertInsideDir(gpsDir, path.join(gpsDir, `${gpsId}.sav`));
+    if (fs.existsSync(candidate)) {
+      gpsUploadPaths.set(gpsId, candidate);
+      return candidate;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function clearOutDirSavFiles(session: SaveSession): void {
+  if (!session.outDirPath) return;
+  if (path.resolve(session.outDirPath) === path.resolve(session.dirPath)) {
+    return;
+  }
+  if (!fs.existsSync(session.outDirPath)) return;
+  for (const entry of fs.readdirSync(session.outDirPath, { withFileTypes: true })) {
+    const full = path.join(session.outDirPath, entry.name);
+    if (entry.isFile() && entry.name.toLowerCase().endsWith('.sav')) {
+      fs.rmSync(full, { force: true });
+    } else if (entry.isDirectory() && entry.name.toLowerCase() === 'players') {
+      for (const pf of fs.readdirSync(full, { withFileTypes: true })) {
+        if (pf.isFile() && pf.name.toLowerCase().endsWith('.sav')) {
+          fs.rmSync(path.join(full, pf.name), { force: true });
+        }
+      }
+    }
+  }
+}
+
+function enrichReturnedWorld(
+  world: unknown,
+  session: SaveSession,
+  diagnostics?: unknown,
+): Record<string, unknown> | undefined {
+  if (!world || typeof world !== 'object') return undefined;
+  const obj = world as Record<string, unknown>;
+  const saveOrigin = session.origin === 'folder' ? 'folder' : 'upload';
+  return {
+    ...obj,
+    sessionId: session.id,
+    saveOrigin,
+    backupPath: session.backupPath,
+    ...(diagnostics ? { diagnostics } : {}),
+  };
+}
 const ROOT_SAV_NAMES = new Map<string, string>([
   ['level.sav', 'Level.sav'],
   ['levelmeta.sav', 'LevelMeta.sav'],
@@ -325,6 +449,11 @@ function runBridge(args: string[]): Promise<{ ok: boolean; [k: string]: unknown 
       const candidate = spawnCandidates[index];
       const child = spawn(candidate.cmd, candidate.argv, {
         cwd: process.env.PALFORGE_APP_ROOT?.trim() || process.cwd(),
+        env: {
+          ...process.env,
+          PYTHONUTF8: '1',
+          PYTHONIOENCODING: 'utf-8',
+        },
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
       });
@@ -497,7 +626,7 @@ async function handleLoadFolder(req: express.Request, res: express.Response): Pr
       hasDps?: boolean;
       dpsFiles?: string[];
     };
-    sessions.set(id, {
+    const folderSession: SaveSession = {
       id,
       origin: 'folder',
       dirPath: loadRoot,
@@ -506,7 +635,8 @@ async function handleLoadFolder(req: express.Request, res: express.Response): Pr
       globalStoragePath: world.globalStoragePath ?? null,
       fileFingerprints: computeDirFingerprints(loadRoot),
       createdAt: Date.now(),
-    });
+    };
+    persistSession(folderSession);
 
     const diagnostics = bridgeRes.diagnostics ?? (world as { diagnostics?: unknown }).diagnostics;
     res.json({
@@ -517,7 +647,7 @@ async function handleLoadFolder(req: express.Request, res: express.Response): Pr
       dpsFiles: Array.isArray(world.dpsFiles) ? world.dpsFiles : [],
       hasGlobalStorage: Boolean(world.hasGlobalStorage),
       diagnostics,
-      world: { ...world, backupPath, ...(diagnostics ? { diagnostics } : {}) },
+      world: enrichReturnedWorld(world, folderSession, diagnostics),
     });
   } catch (err) {
     const e = err as { code?: string; message?: string };
@@ -615,7 +745,7 @@ async function handleLoadUpload(req: express.Request, res: express.Response): Pr
         fs.copyFileSync(gpsMatch, keptGpsPath);
         gpsUploadPaths.set(gpsId, keptGpsPath);
 
-        sessions.set(sessionId, {
+        const gpsSession: SaveSession = {
           id: sessionId,
           origin: 'gps_upload',
           dirPath: path.dirname(gpsMatch),
@@ -623,7 +753,8 @@ async function handleLoadUpload(req: express.Request, res: express.Response): Pr
           backupPath,
           globalStoragePath: keptGpsPath,
           createdAt: Date.now(),
-        });
+        };
+        persistSession(gpsSession);
 
         const pals = Array.isArray(bridgeRes.pals) ? bridgeRes.pals : [];
         res.json({
@@ -636,6 +767,7 @@ async function handleLoadUpload(req: express.Request, res: express.Response): Pr
           diagnostics: bridgeRes.diagnostics,
           world: {
             ...buildStandaloneGpsWorld(keptGpsPath, gpsId, platform, pals, bridgeRes.diagnostics),
+            sessionId,
             backupPath,
           },
         });
@@ -666,7 +798,7 @@ async function handleLoadUpload(req: express.Request, res: express.Response): Pr
         code,
         error:
           (bridgeRes.error as string) ??
-          'Could not parse uploaded .sav file. Ensure Python + palworld-save-tools is installed on the host.',
+          'Could not parse uploaded .sav file. Ensure Python 3.10+ is installed and bundled python/vendor/palworld_save_tools is readable.',
         details: bridgeRes.details,
       });
       return;
@@ -682,7 +814,7 @@ async function handleLoadUpload(req: express.Request, res: express.Response): Pr
       ? path.join(loadRoot, 'GlobalPalStorage.sav')
       : world.globalStoragePath ?? null;
 
-    sessions.set(sessionId, {
+    const uploadSession: SaveSession = {
       id: sessionId,
       origin: 'upload',
       dirPath: loadRoot,
@@ -690,7 +822,8 @@ async function handleLoadUpload(req: express.Request, res: express.Response): Pr
       backupPath,
       globalStoragePath: gpsPath,
       createdAt: Date.now(),
-    });
+    };
+    persistSession(uploadSession);
 
     const diagnostics = bridgeRes.diagnostics ?? (world as { diagnostics?: unknown }).diagnostics;
     res.json({
@@ -701,7 +834,7 @@ async function handleLoadUpload(req: express.Request, res: express.Response): Pr
       dpsFiles: Array.isArray(world.dpsFiles) ? world.dpsFiles : [],
       hasGlobalStorage: Boolean(world.hasGlobalStorage || gpsPath),
       diagnostics,
-      world: { ...world, backupPath, ...(diagnostics ? { diagnostics } : {}) },
+      world: enrichReturnedWorld(world, uploadSession, diagnostics),
     });
   } catch (err) {
     res.status(500).json({
@@ -721,7 +854,7 @@ async function handleLoadUpload(req: express.Request, res: express.Response): Pr
 async function handleSaveWrite(req: express.Request, res: express.Response): Promise<void> {
   const sessionId = String(req.body?.sessionId ?? '');
   const world = req.body?.world as { pals?: Array<{ container?: string }> } | undefined;
-  const session = sessions.get(sessionId);
+  const session = getSession(sessionId);
   if (!session || !world) {
     res.status(404).json({
       ok: false,
@@ -822,6 +955,8 @@ async function handleSaveWrite(req: express.Request, res: express.Response): Pro
     }
 
     if (session.origin === 'upload') {
+      clearOutDirSavFiles(session);
+      fs.mkdirSync(session.outDirPath, { recursive: true });
       for (const extraName of ['LevelMeta.sav', 'WorldOption.sav', 'GlobalPalStorage.sav', 'LocalData.sav']) {
         const srcExtra = path.join(session.dirPath, extraName);
         const dstExtra = path.join(session.outDirPath, extraName);
@@ -897,6 +1032,10 @@ async function handleSaveWrite(req: express.Request, res: express.Response): Pro
       }
       session.fileFingerprints = computeDirFingerprints(session.dirPath);
     }
+    if (backupPath) {
+      session.backupPath = backupPath;
+    }
+    persistSession(session);
 
     res.json({
       ok: true,
@@ -1060,7 +1199,7 @@ async function buildSessionZipBuffer(
 
 async function handleDownload(req: express.Request, res: express.Response): Promise<void> {
   const sessionId = String(req.params.sessionId || '');
-  const session = sessions.get(sessionId);
+  const session = getSession(sessionId);
   if (!session) {
     res.status(404).json({ ok: false, code: 'SESSION_NOT_FOUND', error: 'Save session not found or expired. Reload your save.' });
     return;
@@ -1092,7 +1231,7 @@ async function handleDownload(req: express.Request, res: express.Response): Prom
 
 function handleDownloadManifest(req: express.Request, res: express.Response): void {
   const sessionId = String(req.params.sessionId || '');
-  const session = sessions.get(sessionId);
+  const session = getSession(sessionId);
   if (!session) {
     res.status(404).json({ ok: false, code: 'SESSION_NOT_FOUND', error: 'Save session not found.' });
     return;
@@ -1117,7 +1256,7 @@ function handleDownloadManifest(req: express.Request, res: express.Response): vo
 
 function handleDownloadSingleFile(req: express.Request, res: express.Response): void {
   const sessionId = String(req.params.sessionId || '');
-  const session = sessions.get(sessionId);
+  const session = getSession(sessionId);
   if (!session) {
     res.status(404).json({ ok: false, code: 'SESSION_NOT_FOUND', error: 'Save session not found.' });
     return;
@@ -1169,7 +1308,7 @@ function handleDownloadSingleFile(req: express.Request, res: express.Response): 
 
 async function handleAttachPlayers(req: express.Request, res: express.Response): Promise<void> {
   const sessionId = String(req.body?.sessionId || '');
-  const session = sessions.get(sessionId);
+  const session = getSession(sessionId);
   const files = (req.files as Express.Multer.File[]) ?? [];
   try {
     if (!session) {
@@ -1205,6 +1344,7 @@ async function handleAttachPlayers(req: express.Request, res: express.Response):
       }
       fs.rmSync(file.path, { force: true });
     }
+    clearOutDirSavFiles(session);
     const gpsCandidate = path.join(session.dirPath, 'GlobalPalStorage.sav');
     const args = ['load', '--dir', session.dirPath, '--platform', platform];
     if (fs.existsSync(gpsCandidate)) {
@@ -1213,6 +1353,8 @@ async function handleAttachPlayers(req: express.Request, res: express.Response):
     } else if (session.globalStoragePath && fs.existsSync(session.globalStoragePath)) {
       args.push('--gps', session.globalStoragePath);
     }
+    session.fileFingerprints = computeDirFingerprints(session.dirPath);
+    persistSession(session);
     const bridgeRes = await runBridge(args);
     if (!bridgeRes.ok || !bridgeRes.world) {
       const code = bridgeRes.code ?? 'PARSE_ERROR';
@@ -1234,7 +1376,7 @@ async function handleAttachPlayers(req: express.Request, res: express.Response):
       dpsFiles: Array.isArray(world.dpsFiles) ? world.dpsFiles : [],
       hasGlobalStorage: Boolean(world.hasGlobalStorage || session.globalStoragePath),
       diagnostics,
-      world: { ...world, backupPath: session.backupPath, ...(diagnostics ? { diagnostics } : {}) },
+      world: enrichReturnedWorld(world, session, diagnostics),
     });
   } catch (err) {
     res.status(500).json({
@@ -1259,6 +1401,117 @@ async function startServer() {
   };
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
+  });
+  const localZipPath = path.join(os.tmpdir(), 'palforge-local.zip');
+  const serverBootMs = Date.now();
+  let localZipBuildPromise: Promise<number> | null = null;
+
+  const ensureLocalZipBuilt = async (): Promise<number> => {
+    if (fs.existsSync(localZipPath)) {
+      const existingStat = fs.statSync(localZipPath);
+      if (existingStat.mtimeMs >= serverBootMs && existingStat.size > 0) {
+        return existingStat.size;
+      }
+    }
+    if (localZipBuildPromise) return localZipBuildPromise;
+    localZipBuildPromise = (async () => {
+      const appRoot = process.env.PALFORGE_APP_ROOT?.trim() || process.cwd();
+      const excludedDirs = new Set([
+        'node_modules',
+        'dist',
+        'dist-server',
+        'release',
+        '.git',
+        '.aistudio',
+        '__pycache__',
+        'backups',
+      ]);
+      const excludedFiles = new Set(['.env', '.env.local']);
+      const fileList: { abs: string; name: string }[] = [];
+      const walk = (dir: string, relBase: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const rel = relBase ? `${relBase}/${entry.name}` : entry.name;
+          if (entry.isDirectory()) {
+            if (excludedDirs.has(entry.name)) continue;
+            if (rel === 'public/assets/aistudio' || rel === 'backend/backups') continue;
+            walk(path.join(dir, entry.name), rel);
+          } else if (entry.isFile()) {
+            if (excludedFiles.has(entry.name) || entry.name.endsWith('.pyc') || entry.name.endsWith('.pyo')) {
+              continue;
+            }
+            fileList.push({ abs: path.join(dir, entry.name), name: `palforge/${rel}` });
+          }
+        }
+      };
+      walk(appRoot, '');
+      const tmpZip = `${localZipPath}.tmp-${process.pid}-${Date.now()}`;
+      await new Promise<void>((resolve, reject) => {
+        const out = fs.createWriteStream(tmpZip);
+        const archive = new ZipArchive({ zlib: { level: 6 } });
+        out.on('close', () => resolve());
+        out.on('error', (err) => reject(err));
+        archive.on('error', (err: Error) => reject(err));
+        archive.pipe(out);
+        for (const f of fileList) {
+          archive.file(f.abs, { name: f.name });
+        }
+        void archive.finalize();
+      });
+      fs.renameSync(tmpZip, localZipPath);
+      return fs.statSync(localZipPath).size;
+    })().finally(() => {
+      localZipBuildPromise = null;
+    });
+    return localZipBuildPromise;
+  };
+
+  app.get('/api/download-local-zip', async (req, res) => {
+    try {
+      const totalSize = await ensureLocalZipBuilt();
+      if (String(req.query.info || '') === '1') {
+        res.json({ ok: true, size: totalSize, filename: 'palforge-local.zip' });
+        return;
+      }
+
+      const rawOffset = req.query.offset;
+      const rawLength = req.query.length;
+      if (rawOffset !== undefined || rawLength !== undefined) {
+        const offset = Math.max(0, Number(rawOffset ?? 0) || 0);
+        const maxChunk = 16 * 1024 * 1024;
+        const length = Math.min(maxChunk, Math.max(1, Number(rawLength ?? maxChunk) || maxChunk));
+        if (offset >= totalSize) {
+          res.status(416).json({ ok: false, error: 'Requested offset exceeds archive size.' });
+          return;
+        }
+        const endInclusive = Math.min(totalSize - 1, offset + length - 1);
+        const sliceSize = endInclusive - offset + 1;
+        res.setHeader('Content-Type', 'application/octet-stream');
+        res.setHeader('Content-Length', String(sliceSize));
+        res.setHeader('Cache-Control', 'no-store');
+        const stream = fs.createReadStream(localZipPath, { start: offset, end: endInclusive });
+        stream.on('error', () => {
+          if (!res.headersSent) res.status(500).json({ ok: false, error: 'Failed to stream zip chunk.' });
+        });
+        stream.pipe(res);
+        return;
+      }
+
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Length', String(totalSize));
+      res.setHeader('Content-Disposition', 'attachment; filename="palforge-local.zip"');
+      const stream = fs.createReadStream(localZipPath);
+      stream.on('error', () => {
+        if (!res.headersSent) res.status(500).json({ ok: false, error: 'Failed to stream zip package.' });
+      });
+      stream.pipe(res);
+    } catch (err) {
+      if (!res.headersSent) {
+        res.status(500).json({
+          ok: false,
+          error: err instanceof Error ? err.message : 'Failed to build local zip package.',
+        });
+      }
+    }
   });
   app.get('/api/save/health', saveHealthHandler);
 
@@ -1380,8 +1633,8 @@ async function startServer() {
     const sessionId = req.body?.sessionId ? String(req.body.sessionId) : null;
     const gpsSessionId = req.body?.gpsSessionId ? String(req.body.gpsSessionId) : null;
     const targetPath = req.body?.targetPath ? String(req.body.targetPath) : null;
-    const session = sessionId ? sessions.get(sessionId) : undefined;
-    const uploadedGpsPath = gpsSessionId ? gpsUploadPaths.get(gpsSessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
+    const uploadedGpsPath = gpsSessionId ? getGpsUploadPath(gpsSessionId) : undefined;
     const sourceGps = targetPath || uploadedGpsPath || session?.globalStoragePath;
 
     if (!sourceGps || !fs.existsSync(sourceGps)) {
@@ -1467,7 +1720,7 @@ async function startServer() {
 
   app.post('/api/integrity/scan', async (req, res) => {
     const { sessionId } = (req.body || {}) as { sessionId?: string };
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     if (!session) {
       res.status(404).json({ ok: false, error: 'Session not found.' });
       return;
@@ -1482,7 +1735,7 @@ async function startServer() {
 
   app.post('/api/integrity/fix', async (req, res) => {
     const { sessionId, actions } = (req.body || {}) as { sessionId?: string; actions?: unknown[] };
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     if (!session) {
       res.status(404).json({ ok: false, error: 'Session not found.' });
       return;
@@ -1517,12 +1770,19 @@ async function startServer() {
         }
       }
       fs.rmSync(workOut, { recursive: true, force: true });
+      clearOutDirSavFiles(session);
+      session.fileFingerprints = computeDirFingerprints(session.dirPath);
+      persistSession(session);
 
-      const reloadRes = await runBridge(['load', '--dir', session.dirPath, '--platform', 'steam']);
+      const loadArgs = ['load', '--dir', session.dirPath, '--platform', 'steam'];
+      if (session.globalStoragePath && fs.existsSync(session.globalStoragePath)) {
+        loadArgs.push('--gps', session.globalStoragePath);
+      }
+      const reloadRes = await runBridge(loadArgs);
       res.json({
         ok: true,
         fixedCount: fixRes.fixedCount ?? 0,
-        world: reloadRes.ok ? reloadRes.world : undefined,
+        world: reloadRes.ok ? enrichReturnedWorld(reloadRes.world, session, reloadRes.diagnostics) : undefined,
       });
     } catch (err) {
       fs.rmSync(workOut, { recursive: true, force: true });
@@ -1532,7 +1792,7 @@ async function startServer() {
 
   app.post('/api/save/commit', async (req, res) => {
     const { sessionId, changes } = (req.body || {}) as { sessionId?: string; changes?: unknown[] };
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     if (!session) {
       res.status(404).json({ ok: false, error: 'Session not found.' });
       return;
@@ -1540,6 +1800,7 @@ async function startServer() {
     try {
       session.backupPath = createDirectoryBackup(session.dirPath, 'commit-changes');
       session.fileFingerprints = computeDirFingerprints(session.dirPath);
+      persistSession(session);
       res.json({ ok: true, backupPath: session.backupPath, committedChangesCount: Array.isArray(changes) ? changes.length : 0 });
     } catch (err) {
       res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Commit failed.' });
@@ -1548,7 +1809,7 @@ async function startServer() {
 
   app.post('/api/save/check-conflict', (req, res) => {
     const { sessionId } = (req.body || {}) as { sessionId?: string };
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     if (!session) {
       res.json({ ok: true, hasConflict: false, checkedAt: Date.now(), changedFiles: [] });
       return;
@@ -1558,7 +1819,7 @@ async function startServer() {
 
   app.post('/api/localdata/inspect', upload.single('file'), async (req, res) => {
     const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId : '';
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     const uploaded = req.file;
     const targetPath = uploaded?.path || (session ? findFileCaseInsensitive(session.dirPath, 'localdata.sav', 2) : null);
     if (!targetPath || !fs.existsSync(targetPath)) {
@@ -1581,7 +1842,7 @@ async function startServer() {
 
   app.post('/api/localdata/update', upload.single('file'), async (req, res) => {
     const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId : '';
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     const uploaded = req.file;
     const fogAction = typeof req.body?.fogAction === 'string' ? req.body.fogAction : 'keep';
     let fastTravelUpdates: Record<string, boolean> = {};
@@ -1613,7 +1874,9 @@ async function startServer() {
       }
       if (session && !uploaded) {
         safeInPlaceWrite(outFile, targetPath);
+        clearOutDirSavFiles(session);
         session.fileFingerprints = computeDirFingerprints(session.dirPath);
+        persistSession(session);
         res.json({ ...updRes, ok: true, mode: 'session', backupPath: session.backupPath });
         return;
       }
@@ -1637,7 +1900,7 @@ async function startServer() {
       author?: string;
       options?: Record<string, unknown>;
     };
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     if (!session) {
       res.status(404).json({ ok: false, error: 'Load a save session before exporting a base blueprint.' });
       return;
@@ -1669,7 +1932,7 @@ async function startServer() {
   });
 
   app.post('/api/blueprint/paste', async (req, res) => {
-    const { sessionId, targetBaseId, newBase, blueprint, yawDeg, nudgeX, nudgeY, nudgeZ, buildOptions } = (req.body || {}) as {
+    const { sessionId, targetBaseId, newBase, blueprint, yawDeg, nudgeX, nudgeY, nudgeZ, buildOptions, world } = (req.body || {}) as {
       sessionId?: string;
       targetBaseId?: string;
       newBase?: Record<string, unknown>;
@@ -1679,8 +1942,9 @@ async function startServer() {
       nudgeY?: number;
       nudgeZ?: number;
       buildOptions?: Record<string, unknown>;
+      world?: Record<string, unknown>;
     };
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     if (!session) {
       res.status(404).json({ ok: false, error: 'Load a save session before pasting a blueprint.' });
       return;
@@ -1715,6 +1979,44 @@ async function startServer() {
       // Mandatory automatic timestamped backup rotation before atomic write
       session.backupPath = createDirectoryBackup(session.dirPath, 'blueprint-paste');
 
+      // Flush staged UI edits (moved/renamed bases, chests, pals, players) before pasting
+      if (world && typeof world === 'object' && Array.isArray(world.guilds) && Array.isArray(world.players)) {
+        const preSaveOut = path.join(workOut, 'presave');
+        const preSavePayload = path.join(workOut, 'presave_payload.json');
+        fs.mkdirSync(preSaveOut, { recursive: true });
+        fs.writeFileSync(preSavePayload, JSON.stringify({ world }), 'utf-8');
+        const preSaveRes = await runBridge([
+          'save',
+          '--dir',
+          session.dirPath,
+          '--out',
+          preSaveOut,
+          '--payload',
+          preSavePayload,
+        ]);
+        if (!preSaveRes.ok) {
+          fs.rmSync(workOut, { recursive: true, force: true });
+          res.status(400).json({ ok: false, error: preSaveRes.error ?? 'Failed saving pending world edits before blueprint paste.' });
+          return;
+        }
+        for (const entry of fs.readdirSync(preSaveOut, { withFileTypes: true })) {
+          const srcEntry = path.join(preSaveOut, entry.name);
+          if (entry.isFile() && entry.name.toLowerCase().endsWith('.sav')) {
+            safeInPlaceWrite(srcEntry, path.join(session.dirPath, entry.name));
+          } else if (entry.isDirectory() && entry.name.toLowerCase() === 'players') {
+            const pDest = path.join(session.dirPath, 'Players');
+            fs.mkdirSync(pDest, { recursive: true });
+            for (const pf of fs.readdirSync(srcEntry, { withFileTypes: true })) {
+              if (pf.isFile() && pf.name.toLowerCase().endsWith('.sav')) {
+                safeInPlaceWrite(path.join(srcEntry, pf.name), path.join(pDest, pf.name));
+              }
+            }
+          }
+        }
+        fs.rmSync(preSaveOut, { recursive: true, force: true });
+        fs.rmSync(preSavePayload, { force: true });
+      }
+
       const pasteRes = await runBridge([
         'paste-blueprint',
         '--dir',
@@ -1734,12 +2036,20 @@ async function startServer() {
         if (f.toLowerCase().endsWith('.sav')) {
           const srcTmp = path.join(workOut, f);
           const dst = path.join(session.dirPath, f);
-          fs.renameSync(srcTmp, dst);
+          safeInPlaceWrite(srcTmp, dst);
         }
       }
       fs.rmSync(workOut, { recursive: true, force: true });
+      clearOutDirSavFiles(session);
+      session.fileFingerprints = computeDirFingerprints(session.dirPath);
+      persistSession(session);
 
-      const reloadRes = await runBridge(['load', '--dir', session.dirPath, '--platform', 'steam']);
+      const platformArg = world && typeof world.platform === 'string' && world.platform === 'xbox' ? 'xbox' : 'steam';
+      const loadArgs = ['load', '--dir', session.dirPath, '--platform', platformArg];
+      if (session.globalStoragePath && fs.existsSync(session.globalStoragePath)) {
+        loadArgs.push('--gps', session.globalStoragePath);
+      }
+      const reloadRes = await runBridge(loadArgs);
       res.json({
         ok: true,
         backupPath: session.backupPath,
@@ -1747,7 +2057,7 @@ async function startServer() {
         requestedCount: pasteRes.requestedCount ?? 0,
         regeneratedGuids: pasteRes.regeneratedGuids ?? 0,
         skippedUnknownCount: pasteRes.skippedUnknownCount ?? 0,
-        world: reloadRes.ok ? reloadRes.world : undefined,
+        world: reloadRes.ok ? enrichReturnedWorld(reloadRes.world, session, reloadRes.diagnostics) : undefined,
       });
     } catch (err) {
       fs.rmSync(workOut, { recursive: true, force: true });
@@ -1762,7 +2072,7 @@ async function startServer() {
     payload: Record<string, unknown>,
     res: express.Response,
   ) => {
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     if (!session) {
       res.status(400).json({ ok: false, error: 'Load a save session before modifying players.' });
       return;
@@ -1789,10 +2099,16 @@ async function startServer() {
       }
       fs.rmSync(session.dirPath, { recursive: true, force: true });
       fs.renameSync(workOut, session.dirPath);
+      clearOutDirSavFiles(session);
       session.fileFingerprints = computeDirFingerprints(session.dirPath);
-      const reloadRes = await runBridge(['load', '--dir', session.dirPath, '--platform', 'steam']);
-      const worldObj = reloadRes.ok && reloadRes.world && typeof reloadRes.world === 'object'
-        ? { ...(reloadRes.world as Record<string, unknown>), sessionId: session.id, backupPath: session.backupPath }
+      persistSession(session);
+      const loadArgs = ['load', '--dir', session.dirPath, '--platform', 'steam'];
+      if (session.globalStoragePath && fs.existsSync(session.globalStoragePath)) {
+        loadArgs.push('--gps', session.globalStoragePath);
+      }
+      const reloadRes = await runBridge(loadArgs);
+      const worldObj = reloadRes.ok
+        ? enrichReturnedWorld(reloadRes.world, session, reloadRes.diagnostics)
         : undefined;
       res.json({
         ...cmdRes,
@@ -1858,7 +2174,7 @@ async function startServer() {
       uidA?: string;
       uidB?: string;
     };
-    const session = sessionId ? sessions.get(sessionId) : undefined;
+    const session = sessionId ? getSession(sessionId) : undefined;
     if (!session) {
       res.status(400).json({ ok: false, error: 'Load a save session before swapping player UIDs.' });
       return;
@@ -1889,10 +2205,16 @@ async function startServer() {
       // Replace session source dir with swapped output and reload world
       fs.rmSync(session.dirPath, { recursive: true, force: true });
       fs.renameSync(workOut, session.dirPath);
+      clearOutDirSavFiles(session);
       session.fileFingerprints = computeDirFingerprints(session.dirPath);
-      const reloadRes = await runBridge(['load', '--dir', session.dirPath, '--platform', 'steam']);
-      const worldObj = reloadRes.ok && reloadRes.world && typeof reloadRes.world === 'object'
-        ? { ...(reloadRes.world as Record<string, unknown>), sessionId: session.id, backupPath: session.backupPath }
+      persistSession(session);
+      const loadArgs = ['load', '--dir', session.dirPath, '--platform', 'steam'];
+      if (session.globalStoragePath && fs.existsSync(session.globalStoragePath)) {
+        loadArgs.push('--gps', session.globalStoragePath);
+      }
+      const reloadRes = await runBridge(loadArgs);
+      const worldObj = reloadRes.ok
+        ? enrichReturnedWorld(reloadRes.world, session, reloadRes.diagnostics)
         : undefined;
       res.json({
         ok: true,
@@ -1940,13 +2262,14 @@ async function startServer() {
         const actualSrcDir = levelSrc ? path.dirname(levelSrc) : srcDir;
 
         let actualTgtDir = '';
+        const sessionForTgt = sessionId ? getSession(sessionId) : undefined;
         if (targetFiles.length > 0) {
           writeUploadedFilesToDir(targetFiles, tgtPaths, tgtDir);
           cleanTgt = true;
           const levelTgt = findFileCaseInsensitive(tgtDir, 'level.sav');
           actualTgtDir = levelTgt ? path.dirname(levelTgt) : tgtDir;
-        } else if (sessionId && sessions.has(sessionId)) {
-          actualTgtDir = sessions.get(sessionId)!.dirPath;
+        } else if (sessionForTgt) {
+          actualTgtDir = sessionForTgt.dirPath;
         } else {
           res.status(400).json({ ok: false, error: 'Upload a target save or load a save in the editor first.' });
           return;
@@ -2014,13 +2337,14 @@ async function startServer() {
 
     try {
       let actualInDir = '';
+      const sessionForConvert = sessionId ? getSession(sessionId) : undefined;
       if (files.length > 0) {
         writeUploadedFilesToDir(files, relPaths, inDir);
         cleanIn = true;
         const foundLevel = findFileCaseInsensitive(inDir, 'level.sav');
         actualInDir = foundLevel ? path.dirname(foundLevel) : inDir;
-      } else if (sessionId && sessions.has(sessionId)) {
-        actualInDir = sessions.get(sessionId)!.dirPath;
+      } else if (sessionForConvert) {
+        actualInDir = sessionForConvert.dirPath;
       } else {
         res.status(400).json({ ok: false, error: 'Upload save files or open a save in the editor first.' });
         return;
@@ -2069,9 +2393,14 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
+    const distIndex = path.join(DIST_DIR, 'index.html');
+    if (!fs.existsSync(distIndex)) {
+      console.error(`Missing production build at ${distIndex}. Run "npm run build" first, then "npm start".`);
+      process.exit(1);
+    }
     app.use(express.static(DIST_DIR));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(DIST_DIR, 'index.html'));
+      res.sendFile(distIndex);
     });
   }
 

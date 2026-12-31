@@ -361,6 +361,8 @@ export interface BulkEditOptions {
   maxLevel: boolean;
   maxBond: boolean;
   maxWork: boolean;
+  maxIvsOnly?: boolean;
+  maxRankOnly?: boolean;
 }
 
 export interface BaseSquadPreset {

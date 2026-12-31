@@ -1,5 +1,6 @@
-import { useRef } from 'react';
-import { AlertTriangle, Download, FolderX, ShieldCheck, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { AlertTriangle, Download, FolderX, Loader2, ShieldCheck, Upload } from 'lucide-react';
+import { downloadLocalAppZip } from '../api/saveApi';
 import {
   ENTITY_LIST,
   ITEM_LIST,
@@ -41,8 +42,25 @@ export function SettingsView({
   onImportBackupJson: (rawJson: string) => void;
 }) {
   const importInputRef = useRef<HTMLInputElement>(null);
+  const [zipDownloading, setZipDownloading] = useState(false);
+  const [zipPct, setZipPct] = useState<number | null>(null);
+  const [zipError, setZipError] = useState<string | null>(null);
   const verifiedPalCount = getEntitiesForGrantCategory('all_pals', false).length;
   const fullPalCount = getEntitiesForGrantCategory('all_pals', true).length;
+
+  const handleDownloadLocalZip = async () => {
+    setZipDownloading(true);
+    setZipPct(0);
+    setZipError(null);
+    try {
+      await downloadLocalAppZip((pct) => setZipPct(pct));
+    } catch (err) {
+      setZipError(err instanceof Error ? err.message : 'Failed to download local package.');
+    } finally {
+      setZipDownloading(false);
+      setZipPct(null);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6">
@@ -221,6 +239,35 @@ export function SettingsView({
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 py-3 dark:border-[#232938]">
+          <div>
+            <div className="text-sm font-semibold">Run Locally (Source Package .zip)</div>
+            <div className="text-xs text-slate-500">
+              Download <code className="font-mono">palforge-local.zip</code> with setup guide to run on your own PC
+            </div>
+            {zipError && <div className="mt-1 text-xs text-rose-500">{zipError}</div>}
+          </div>
+          <button
+            type="button"
+            disabled={zipDownloading}
+            onClick={handleDownloadLocalZip}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-blue-500/45 bg-blue-500/10 px-3 text-xs font-semibold text-blue-600 hover:bg-blue-500/20 disabled:opacity-50 dark:text-blue-300"
+          >
+            {zipDownloading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Download className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {zipDownloading
+                ? zipPct !== null && zipPct > 0
+                  ? `Downloading ${zipPct}%…`
+                  : 'Packaging…'
+                : 'Download Local App (.zip)'}
+            </span>
+          </button>
+        </div>
+
         <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-[#232938]">
           <div>
             <div className="text-sm font-semibold">Close Active Save</div>
@@ -257,8 +304,8 @@ export function SettingsView({
               {saveHealth.saveToolsAvailable
                 ? saveHealth.oodleAvailable
                   ? `PlZ + PlM (${saveHealth.oodleProvider}) OK · Python ${saveHealth.pythonVersion ?? '3'}`
-                  : `PlZ/JSON OK · PlM needs palooz (Python ${saveHealth.pythonVersion ?? '3'})`
-                : `Missing palworld-save-tools (${saveHealth.installHint ?? 'pip install palworld-save-tools'})`}
+                  : `PlZ/JSON OK · PlM needs pyooz (Python ${saveHealth.pythonVersion ?? '3'})`
+                : `Missing palworld-save-tools (${saveHealth.installHint ?? 'check bundled python/vendor/palworld_save_tools'})`}
             </span>
           )}
         </div>

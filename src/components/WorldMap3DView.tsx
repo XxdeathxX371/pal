@@ -522,6 +522,7 @@ export function WorldMap3DView({
     locations: false,
     collectibles: false,
     poi: false,
+    quickBases: false,
     loadedPlayers: false,
   });
 
@@ -580,8 +581,10 @@ export function WorldMap3DView({
   // Flatten all bases across guilds
   const allBases = useMemo<ResolvedBaseEntry[]>(() => {
     const out: ResolvedBaseEntry[] = [];
+    let runningBaseIndex = 0;
     for (const g of world?.guilds ?? []) {
-      g.bases.forEach((b, idx) => {
+      for (const b of g.bases) {
+        runningBaseIndex += 1;
         const wx = typeof b.unrealX === 'number' ? b.unrealX : b.coordX * 100;
         const wy = typeof b.unrealY === 'number' ? b.unrealY : b.coordY * 100;
         const wz = typeof b.unrealZ === 'number' ? b.unrealZ : 2000;
@@ -598,9 +601,9 @@ export function WorldMap3DView({
           gameY: typeof b.mapY === 'number' ? b.mapY : game.y,
           level: b.level,
           workerSlots: b.workerSlots,
-          baseIndex: idx + 1,
+          baseIndex: runningBaseIndex,
         });
-      });
+      }
     }
     return out;
   }, [world]);
@@ -608,8 +611,10 @@ export function WorldMap3DView({
   // Richer base entries for the left-side MapBaseBlueprintPanel
   const mapBaseInfos = useMemo<MapBaseInfo[]>(() => {
     const out: MapBaseInfo[] = [];
+    let runningBaseIndex = 0;
     for (const g of world?.guilds ?? []) {
-      g.bases.forEach((b, idx) => {
+      for (const b of g.bases) {
+        runningBaseIndex += 1;
         const wx = typeof b.unrealX === 'number' ? b.unrealX : b.coordX * 100;
         const wy = typeof b.unrealY === 'number' ? b.unrealY : b.coordY * 100;
         const wz = typeof b.unrealZ === 'number' ? b.unrealZ : 2000;
@@ -628,10 +633,10 @@ export function WorldMap3DView({
           gameY: typeof b.mapY === 'number' ? b.mapY : game.y,
           level: b.level,
           workerSlots: b.workerSlots,
-          baseIndex: idx + 1,
+          baseIndex: runningBaseIndex,
           storageCount: b.storageContainers?.length ?? 0,
         });
-      });
+      }
     }
     return out;
   }, [world]);
@@ -2878,6 +2883,76 @@ export function WorldMap3DView({
                     Select a guild to load its bases on the map
                   </p>
                 </div>
+
+                {/* Quick Focus Bases List */}
+                {mapBaseInfos.length > 0 && (
+                  <div className="space-y-1.5 pt-0.5">
+                    <div className="flex items-center justify-between font-semibold text-slate-200">
+                      <span className="flex items-center gap-1.5">
+                        <Crosshair className="h-3.5 w-3.5 text-emerald-400" />
+                        <span>Quick Focus Bases</span>
+                        <span className="font-mono text-[10px] font-normal text-slate-400">
+                          ({mapBaseInfos.length})
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleSection('quickBases')}
+                        className="rounded p-0.5 text-slate-400 hover:text-white"
+                      >
+                        {collapsedSections.quickBases ? (
+                          <Plus className="h-3.5 w-3.5" />
+                        ) : (
+                          <Minus className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                    {!collapsedSections.quickBases && (
+                      <div className="space-y-1.5">
+                        {mapBaseInfos.map((b) => {
+                          const isSelected = activeBaseInfo?.baseId === b.baseId && bpPanelOpen;
+                          return (
+                            <button
+                              key={b.baseId}
+                              type="button"
+                              onClick={() => {
+                                setLayers((prev) => ({ ...prev, bases: true }));
+                                setLoadedGuildIds((prev) =>
+                                  prev.includes(b.guildId) ? prev : [...prev, b.guildId],
+                                );
+                                setSelectedBaseId(b.baseId);
+                                setBpPanelTab('actions');
+                                setBpPanelOpen(true);
+                                focusWorldPoint(b.wx, b.wy, 85);
+                              }}
+                              className={`w-full rounded-md border px-2.5 py-2 text-left transition-colors ${
+                                isSelected
+                                  ? 'border-emerald-400/70 bg-emerald-500/12'
+                                  : 'border-[#1e2738] bg-[#161c2c] hover:border-emerald-400/50 hover:bg-[#1a2235]'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate text-xs font-bold text-white">
+                                  {b.name}
+                                </span>
+                                <span className="shrink-0 font-mono text-[10px] text-emerald-300">
+                                  Focus
+                                </span>
+                              </div>
+                              <div className="mt-0.5 truncate font-mono text-[10px] text-slate-300 tabular-nums">
+                                {b.guildName} · Lv.{b.level} · {b.storageCount}{' '}
+                                {b.storageCount === 1 ? 'chest' : 'chests'}
+                              </div>
+                              <div className="mt-0.5 font-mono text-[10px] text-slate-400 tabular-nums">
+                                Location: {b.gameX}, {b.gameY}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Loaded Players List */}
                 {loadedPlayerEntries.length > 0 && (

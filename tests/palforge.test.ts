@@ -4,6 +4,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,10 +22,17 @@ import {
   filterBlueprintForCopy,
   localToWorldOffset,
   parseAndSanitizeBlueprint,
+  parseBlueprintBundleOrSingle,
   regenerateBlueprintGuids,
   transformAndCheckBlueprint,
   worldToLocalOffset,
 } from '../src/utils/blueprintEngine';
+import {
+  classifyBuildingSubCategory,
+  getBuildingMaterialColor,
+  unrealToThreeRotationRad,
+  type BuildingCatalogEntry,
+} from '../src/utils/buildingCatalog';
 import type { BaseBlueprint } from '../src/types/blueprint';
 import {
   buildCondenseReadinessMap,
@@ -523,3 +531,496 @@ describe('External modification / Steam Cloud conflict detection', () => {
     }
   });
 });
+
+describe('3D Base Preview accuracy: transforms, chest index binding, bundles & catalog', () => {
+  it('preserves pitch/roll/scale, proximity fallback, and binds duplicate-label chests strictly by index', () => {
+    const raw = {
+      version: 2,
+      blueprintName: 'Accuracy Test Base',
+      author: 'QA',
+      createdTimestamp: Date.now(),
+      proximityIncludedCount: 2,
+      baseRadiusCm: 4200,
+      originOffset: { x: 0, y: 0, z: 0 },
+      structures: [
+        {
+          localX: 0,
+          localY: 0,
+          localZ: 300,
+          yawRotation: 90,
+          pitchRotation: 15,
+          rollRotation: -10,
+          scale: { x: 1.5, y: 1.0, z: 2.0 },
+          structureId: 'Wooden_roof',
+          objectType: 'Wooden_roof',
+          inclusionSource: 'proximity_fallback',
+          properties: {},
+        },
+      ],
+      workstations: [],
+      storageGroups: [
+        {
+          localX: 100,
+          localY: 0,
+          localZ: 0,
+          yawRotation: 0,
+          containerKey: 'Box_Wood',
+          label: 'Wood Chest',
+          slotCount: 10,
+          items: [
+            { slotIndex: 0, itemId: 'Wood', quantity: 999 },
+            { slotIndex: 1, itemId: 'Stone', quantity: 500 },
+          ],
+        },
+        {
+          localX: -100,
+          localY: 0,
+          localZ: 0,
+          yawRotation: 180,
+          containerKey: 'Box_Wood',
+          label: 'Wood Chest',
+          slotCount: 10,
+          items: [],
+        },
+      ],
+    };
+
+    const parsed = parseAndSanitizeBlueprint(raw);
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+
+    assert.equal(parsed.blueprint.proximityIncludedCount, 2);
+    assert.equal(parsed.blueprint.baseRadiusCm, 4200);
+    assert.equal(parsed.blueprint.structures[0].pitchRotation, 15);
+    assert.equal(parsed.blueprint.structures[0].rollRotation, -10);
+    assert.deepEqual(parsed.blueprint.structures[0].scale, { x: 1.5, y: 1.0, z: 2.0 });
+    assert.equal(parsed.blueprint.structures[0].inclusionSource, 'proximity_fallback');
+
+    const transformed = transformAndCheckBlueprint(parsed.blueprint, {
+      yawDeg: 0,
+      nudgeX: 0,
+      nudgeY: 0,
+      nudgeZ: 0,
+    });
+    const chestItems = transformed.items.filter((i) => i.category === 'storage');
+    assert.equal(chestItems.length, 2);
+    assert.equal(chestItems[0].storageIndex, 0);
+    assert.equal(chestItems[1].storageIndex, 1);
+    assert.equal(parsed.blueprint.storageGroups?.[chestItems[0].storageIndex!].items?.length, 2);
+    assert.equal(parsed.blueprint.storageGroups?.[chestItems[1].storageIndex!].items, undefined);
+  });
+
+  it('parses both single blueprints and palforge-blueprint-library bundles cleanly', () => {
+    const single = {
+      version: 2,
+      blueprintName: 'Outpost',
+      originOffset: { x: 0, y: 0, z: 0 },
+      structures: [{ localX: 0, localY: 0, localZ: 0, yawRotation: 0, structureId: 'PalBox', objectType: 'PalBox', properties: {} }],
+      workstations: [],
+      storageGroups: [],
+    };
+    const singleRes = parseBlueprintBundleOrSingle(single);
+    assert.equal(singleRes.ok, true);
+    assert.equal(singleRes.kind, 'single');
+
+    const bundleRes = parseBlueprintBundleOrSingle({
+      format: 'palforge-blueprint-library',
+      version: 1,
+      items: [
+        { name: 'Alpha', blueprint: single },
+        { name: 'Beta', blueprint: { ...single, blueprintName: 'Beta' } },
+      ],
+    });
+    assert.equal(bundleRes.ok, true);
+    assert.equal(bundleRes.kind, 'library');
+    if (bundleRes.kind === 'library') {
+      assert.equal(bundleRes.entries.length, 2);
+      assert.equal(bundleRes.entries[0].name, 'Alpha');
+      assert.equal(bundleRes.entries[1].name, 'Beta');
+    }
+
+    const badRes = parseBlueprintBundleOrSingle({ format: 'palforge-blueprint-library', items: [] });
+    assert.equal(badRes.ok, false);
+  });
+
+  it('classifies structures and derives material colors from buildings.json catalog + converts Unreal rotations', () => {
+    const catalog = new Map<string, BuildingCatalogEntry>([
+      [
+        'stone_stair',
+        { type_a: 'Infrastructure', type_b: 'Infra_Defense', material_type: 'EPalMapObjectMaterialType::Stone' },
+      ],
+      [
+        'itemchest_02',
+        { type_a: 'Infrastructure', type_b: 'Infra_Storage', material_type: 'EPalMapObjectMaterialType::Iron' },
+      ],
+      [
+        'glass_wall',
+        {
+          type_a: 'Infrastructure',
+          type_b: 'Infra_Architecture',
+          material_type: 'EPalMapObjectMaterialType::Stone',
+          material_sub_type: 'EPalMapObjectMaterialSubType::Glass',
+        },
+      ],
+    ]);
+
+    assert.equal(classifyBuildingSubCategory('Stone_stair', 'structure', 'Stone stair', catalog), 'stair');
+    assert.equal(classifyBuildingSubCategory('ItemChest_02', 'structure', 'Iron Chest', catalog), 'storage');
+    assert.equal(getBuildingMaterialColor('Glass_wall', 'wall', 'Glass Wall', catalog), '#7ac5ea');
+    assert.equal(getBuildingMaterialColor('Stone_stair', 'stair', 'Stone Stair', catalog), '#9ba5b3');
+
+    const rot = unrealToThreeRotationRad(0, 0, 90);
+    assert.equal(rot.rx, 0);
+    assert.equal(rot.rz, 0);
+    assert.ok(Math.abs(rot.ry + Math.PI / 2) < 1e-9);
+  });
+
+  it('round-trips Palworld MapObject Model/ModuleMap raw bytes with trailing bytes and filters wild objects', () => {
+    const pyScript = `
+import sys, json
+sys.path.insert(0, "python")
+import palworld_bridge as pb
+from palworld_save_tools.archive import FArchiveWriter, UUID
+
+# Synthetic Model.RawData with 16 trailing versioned bytes wrapped as tuple (matches palworld_save_tools)
+w = FArchiveWriter()
+inst = UUID.from_str("11111111-1111-1111-1111-111111111111")
+conc = UUID.from_str("22222222-2222-2222-2222-222222222222")
+base = UUID.from_str("33333333-3333-3333-3333-333333333333")
+grp  = UUID.from_str("44444444-4444-4444-4444-444444444444")
+zero = UUID.from_str("00000000-0000-0000-0000-000000000000")
+w.guid(inst); w.guid(conc); w.guid(base); w.guid(grp)
+w.i32(100); w.i32(200)
+w.ftransform({
+    "rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0},
+    "translation": {"x": 1234.5, "y": -678.25, "z": 90.0},
+    "scale3d": {"x": 1.0, "y": 1.0, "z": 1.0},
+})
+w.guid(zero); w.guid(zero); w.guid(zero); w.guid(zero)
+w.byte(0); w.guid(zero); w.u32(0); w.i64(42)
+tail = bytes.fromhex("50b2f89efb0000000000000000000000")
+raw_model = w.bytes() + tail
+
+dec = pb._decode_map_model_raw({"values": tuple(raw_model)})
+assert dec is not None
+assert pb._uuid_str(dec["base_camp_id_belong_to"]) == "33333333-3333-3333-3333-333333333333"
+assert dec["__has_valid_translation"] is True
+assert round(dec["initital_transform_cache"]["translation"]["x"], 2) == 1234.5
+assert pb._encode_map_model_raw(dec) == raw_model
+
+# Synthetic ItemContainer module with trailing bytes
+mw = FArchiveWriter()
+cid = UUID.from_str("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+mw.guid(cid)
+mw.tarray(lambda ww, v: None, [])
+mw.tarray(lambda ww, v: ww.byte(v), [4])
+mw.u32(1)
+mw.byte(0)
+mod_tail = bytes.fromhex("01020304")
+raw_ic = mw.bytes() + mod_tail
+mdec = pb._decode_module_raw("EPalMapObjectConcreteModelModuleType::ItemContainer", {"values": tuple(raw_ic)})
+assert mdec is not None
+assert pb._uuid_str(mdec["target_container_id"]) == "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+assert pb._encode_module_raw("EPalMapObjectConcreteModelModuleType::ItemContainer", mdec) == raw_ic
+
+# Synthetic PasswordLock module with trailing bytes
+pw = FArchiveWriter()
+pw.byte(1); pw.fstring("1234"); pw.tarray(lambda ww, v: None, [])
+raw_pw = pw.bytes() + bytes.fromhex("00000000")
+pdec = pb._decode_module_raw("EPalMapObjectConcreteModelModuleType::PasswordLock", {"values": tuple(raw_pw)})
+assert pdec is not None and pdec["password"] == "1234"
+assert pb._encode_module_raw("EPalMapObjectConcreteModelModuleType::PasswordLock", pdec) == raw_pw
+
+# Non-base wild object filtering
+for bad in ("CommonDropItem3D", "DamagableRock0003", "TreasureBox", "PalEgg_Fire", "FastTravelPoint"):
+    assert pb._is_non_base_world_object(bad), bad
+for good in ("ItemChest_02", "PalBoxV2", "StonePit", "Wooden_foundation", "AncientWorkBench", "CopperPit_2"):
+    assert not pb._is_non_base_world_object(good), good
+
+print(json.dumps({"ok": True}))
+`;
+    const out = execFileSync('python3', ['-c', pyScript], { encoding: 'utf8' });
+    const parsed = JSON.parse(out.trim());
+    assert.equal(parsed.ok, true);
+
+    const emptyBp = parseAndSanitizeBlueprint({
+      version: 2,
+      blueprintName: 'Empty',
+      structures: [],
+      workstations: [],
+      storageGroups: [],
+    });
+    assert.equal(emptyBp.ok, false);
+  });
+
+  it('prefers bundled python/vendor/palworld_save_tools over competing system packages and recovers zeroed base origin via PalBox', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'palforge-bridge-test-'));
+    try {
+      const fakePkg = path.join(tmpDir, 'palworld_save_tools');
+      fs.mkdirSync(fakePkg, { recursive: true });
+      fs.writeFileSync(path.join(fakePkg, '__init__.py'), 'raise RuntimeError("Shadow package should never be imported")');
+
+      const pyScript = `
+import json, os, sys
+sys.path.insert(0, ${JSON.stringify(tmpDir)})
+sys.path.insert(0, os.path.abspath("python"))
+import palworld_bridge as pb
+
+dep = pb.check_dependencies()
+assert dep["saveToolsSource"] == "bundled", dep
+
+from palworld_save_tools.archive import FArchiveWriter, UUID
+bw = FArchiveWriter()
+bc_id = UUID.from_str("55555555-5555-5555-5555-555555555555")
+grp_id = UUID.from_str("66666666-6666-6666-6666-666666666666")
+bw.guid(bc_id)
+bw.fstring("My Base")
+bw.byte(1)
+bw.ftransform({
+    "rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0},
+    "translation": {"x": -35000.0, "y": 570000.0, "z": -1800.0},
+    "scale3d": {"x": 1.0, "y": 1.0, "z": 1.0},
+})
+bw.float(3500.0)
+bw.guid(grp_id)
+bw.ftransform({
+    "rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0},
+    "translation": {"x": 0.0, "y": 0.0, "z": 0.0},
+    "scale3d": {"x": 1.0, "y": 1.0, "z": 1.0},
+})
+bw.guid(UUID.from_str("00000000-0000-0000-0000-000000000000"))
+raw_bc = bw.bytes() + bytes.fromhex("01020304")
+bc_dec = pb._decode_base_camp_raw({"values": tuple(raw_bc)})
+assert bc_dec is not None
+assert bc_dec["name"] == "My Base"
+assert round(bc_dec["transform"]["translation"]["x"], 1) == -35000.0
+
+ww = FArchiveWriter()
+wd_id = UUID.from_str("77777777-7777-7777-7777-777777777777")
+c_id = UUID.from_str("88888888-8888-8888-8888-888888888888")
+ww.guid(wd_id)
+ww.ftransform({
+    "rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0},
+    "translation": {"x": 0.0, "y": 0.0, "z": 0.0},
+    "scale3d": {"x": 1.0, "y": 1.0, "z": 1.0},
+})
+ww.byte(0); ww.byte(0)
+ww.guid(c_id)
+wd_dec = pb._decode_worker_director_raw({"values": tuple(ww.bytes())})
+assert wd_dec is not None
+assert pb._uuid_str(wd_dec["container_id"]) == "88888888-8888-8888-8888-888888888888"
+
+# Ensure minimal Level.sav with 0 players returns players=[] rather than fabricated Save Owner
+from palworld_save_tools.gvas import GvasFile, GvasHeader
+from palworld_save_tools.palsav import compress_gvas_to_sav
+sav_dir = os.path.join(${JSON.stringify(tmpDir)}, "EmptyWorld")
+os.makedirs(sav_dir, exist_ok=True)
+g = GvasFile()
+h = GvasHeader()
+h.magic = 0x53415647
+h.save_game_version = 3
+h.package_file_version_ue4 = 522
+h.package_file_version_ue5 = 1004
+h.engine_version_major = 5
+h.engine_version_minor = 1
+h.engine_version_patch = 1
+h.engine_version_changelist = 0
+h.engine_version_branch = "++UE5+Release-5.1"
+h.custom_version_format = 3
+h.custom_versions = []
+h.save_game_class_name = "/Script/Pal.PalWorldSaveGame"
+g.header = h
+
+# Zeroed BaseCampSaveData + belonging PalBoxV2 + structure should recover origin via PalBox
+mw1 = FArchiveWriter()
+mw1.guid(UUID.from_str("99999999-9999-9999-9999-999999999991"))
+mw1.guid(UUID.from_str("99999999-9999-9999-9999-999999999992"))
+mw1.guid(bc_id); mw1.guid(grp_id); mw1.i32(100); mw1.i32(100)
+mw1.ftransform({"rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}, "translation": {"x": -35000.0, "y": 570000.0, "z": -1800.0}, "scale3d": {"x": 1.0, "y": 1.0, "z": 1.0}})
+mw2 = FArchiveWriter()
+mw2.guid(UUID.from_str("99999999-9999-9999-9999-999999999993"))
+mw2.guid(UUID.from_str("99999999-9999-9999-9999-999999999994"))
+mw2.guid(bc_id); mw2.guid(grp_id); mw2.i32(100); mw2.i32(100)
+mw2.ftransform({"rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}, "translation": {"x": -34700.0, "y": 570400.0, "z": -1800.0}, "scale3d": {"x": 1.0, "y": 1.0, "z": 1.0}})
+
+bw_zero = FArchiveWriter()
+bw_zero.guid(bc_id); bw_zero.fstring("Zeroed Base"); bw_zero.byte(1)
+bw_zero.ftransform({"rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}, "translation": {"x": 0.0, "y": 0.0, "z": 0.0}, "scale3d": {"x": 1.0, "y": 1.0, "z": 1.0}})
+bw_zero.float(3500.0); bw_zero.guid(grp_id)
+
+g.properties = {
+    "worldSaveData": {
+        "struct_type": "PalWorldSaveData",
+        "struct_id": UUID.from_str("00000000-0000-0000-0000-000000000000"),
+        "id": None,
+        "value": {},
+        "type": "StructProperty",
+    }
+}
+g.trailer = b"\\x00\\x00\\x00\\x00"
+sav_bytes = compress_gvas_to_sav(g.write(), 0x32)
+with open(os.path.join(sav_dir, "Level.sav"), "wb") as f:
+    f.write(sav_bytes)
+parsed_empty = pb._parse_world_folder(sav_dir)
+assert parsed_empty["players"] == [], f"Expected empty players list, got {parsed_empty['players']}"
+
+# Verify _export_base_blueprint recovers origin from PalBox when transform translation is (0,0,0)
+orig_load = pb._load_gvas
+fake_wsd = {
+    "BaseCampSaveData": {"value": [{"key": bc_id, "value": {"RawData": {"value": {"values": tuple(bw_zero.bytes())}}}}]},
+    "MapObjectSaveData": {"value": [
+        {"value": {"MapObjectId": "PalBoxV2", "Model": {"value": {"RawData": {"value": {"values": tuple(mw1.bytes())}}}}}},
+        {"value": {"MapObjectId": "WoodWall", "Model": {"value": {"RawData": {"value": {"values": tuple(mw2.bytes())}}}}}},
+    ]},
+    "ItemContainerSaveData": {"value": []},
+}
+fake_gvas = type("FG", (), {"properties": {"worldSaveData": {"value": fake_wsd}}})()
+pb._load_gvas = lambda _p: (fake_gvas, 0x32)
+try:
+    bp_res = pb._export_base_blueprint(sav_dir, "base-1")
+    assert bp_res["ok"] is True, bp_res
+    bp = bp_res["blueprint"]
+    assert abs(bp["originOffset"]["x"] - (-35000.0)) < 1.0, bp["originOffset"]
+    assert len(bp["structures"]) == 2
+    wall = [s for s in bp["structures"] if s["structureId"] == "WoodWall"][0]
+    assert abs(wall["localX"] - 300.0) < 1.0 and abs(wall["localY"] - 400.0) < 1.0, wall
+finally:
+    pb._load_gvas = orig_load
+
+print(json.dumps({"ok": True}))
+`;
+      const out = execFileSync('python3', ['-c', pyScript], { encoding: 'utf8' });
+      const parsed = JSON.parse(out.trim());
+      assert.equal(parsed.ok, true);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('tracks guild renames, base additions/moves/deletions, storage chests, and lab research in saveDiff', () => {
+    const baseWorld: WorldSaveState = {
+      platform: 'steam',
+      savePath: 'Level.sav',
+      worldName: 'Diff Test',
+      worldDay: 1,
+      predatesEffigyTypes: false,
+      players: [],
+      pals: [],
+      guilds: [
+        {
+          id: 'g1',
+          name: 'Alpha Guild',
+          leaderName: 'Leader',
+          memberCount: 1,
+          guildChest: [{ slotIndex: 0, itemId: 'Wood', quantity: 10 }],
+          labResearch: [{ researchId: 'WorkSpeed_Lv1', workAmount: 50 }],
+          bases: [
+            {
+              id: 'b1',
+              baseId: 'b1',
+              name: 'Main Base',
+              region: '(0, 0)',
+              coordX: 100,
+              coordY: 200,
+              unrealX: 10000,
+              unrealY: 20000,
+              unrealZ: 500,
+              workerSlots: 15,
+              level: 10,
+              storageContainers: [
+                {
+                  id: 'c1',
+                  key: 'Box_Wood',
+                  label: 'Chest',
+                  slotCount: 10,
+                  slots: [{ slotIndex: 0, itemId: 'Stone', quantity: 5 }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      upsCollections: [],
+      palboxCapacity: 480,
+    };
+
+    const nextWorld = structuredClone(baseWorld);
+    nextWorld.guilds[0].name = 'Beta Guild';
+    nextWorld.guilds[0].guildChest = [{ slotIndex: 0, itemId: 'Wood', quantity: 99 }];
+    nextWorld.guilds[0].labResearch = [{ researchId: 'WorkSpeed_Lv1', workAmount: 200 }];
+    nextWorld.guilds[0].bases[0].unrealX = 12500;
+    nextWorld.guilds[0].bases[0].name = 'Relocated Base';
+    nextWorld.guilds[0].bases[0].storageContainers![0].slots = [
+      { slotIndex: 0, itemId: 'PalSphere_Master', quantity: 20 },
+    ];
+    nextWorld.guilds[0].bases.push({
+      id: 'b2',
+      baseId: 'b2',
+      name: 'Outpost Two',
+      region: '(50, 50)',
+      coordX: 300,
+      coordY: 400,
+      unrealX: 30000,
+      unrealY: 40000,
+      unrealZ: 800,
+      workerSlots: 15,
+      level: 10,
+      storageContainers: [],
+    });
+
+    const diff = computeWorldDiff(baseWorld, nextWorld);
+    assert.ok(diff.changes.some((c) => c.category === 'guild' && /Renamed/.test(c.detail)));
+    assert.ok(diff.changes.some((c) => c.category === 'guild' && /Guild chest/.test(c.detail)));
+    assert.ok(diff.changes.some((c) => c.category === 'guild' && /Pal Labor Research/.test(c.detail)));
+    assert.ok(diff.changes.some((c) => c.category === 'base' && /Relocated/.test(c.detail) && /Storage\/chests/.test(c.detail)));
+    assert.ok(diff.changes.some((c) => c.category === 'base' && c.label === 'Outpost Two'));
+  });
+
+  it('shifts base structures on move and creates ItemContainerSaveData entries cleanly', () => {
+    const pyScript = `
+import json, os, sys
+sys.path.insert(0, os.path.abspath("python"))
+import palworld_bridge as pb
+from palworld_save_tools.archive import FArchiveWriter, UUID
+
+inst_id = UUID.from_str("11111111-1111-1111-1111-111111111111")
+conc_id = UUID.from_str("22222222-2222-2222-2222-222222222222")
+base_id = UUID.from_str("33333333-3333-3333-3333-333333333333")
+grp_id  = UUID.from_str("44444444-4444-4444-4444-444444444444")
+zero_id = UUID.from_str("00000000-0000-0000-0000-000000000000")
+
+mw = FArchiveWriter()
+mw.guid(inst_id); mw.guid(conc_id); mw.guid(base_id); mw.guid(grp_id)
+mw.i32(100); mw.i32(100)
+mw.ftransform({
+    "rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0},
+    "translation": {"x": 1000.0, "y": 2000.0, "z": 300.0},
+    "scale3d": {"x": 1.0, "y": 1.0, "z": 1.0},
+})
+mw.guid(zero_id); mw.guid(zero_id); mw.guid(zero_id); mw.guid(zero_id)
+mw.byte(0); mw.guid(zero_id); mw.u32(0); mw.i64(1)
+dec_before = pb._decode_map_model_raw({"values": tuple(mw.bytes())})
+assert dec_before is not None
+shifted = pb._shift_map_object_transform(dec_before, 500.0, -250.0, 100.0)
+assert shifted is True
+encoded_after = pb._encode_map_model_raw(dec_before)
+dec_after = pb._decode_map_model_raw({"values": tuple(encoded_after)})
+assert dec_after is not None
+assert round(dec_after["initital_transform_cache"]["translation"]["x"], 1) == 1500.0
+assert round(dec_after["initital_transform_cache"]["translation"]["y"], 1) == 1750.0
+assert round(dec_after["initital_transform_cache"]["translation"]["z"], 1) == 400.0
+
+cid_str = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+ic_entry = pb._create_item_container_entry([], cid_str, slot_count=12, group_id=str(grp_id))
+assert pb._uuid_str(ic_entry["key"]["ID"]["value"]) == cid_str
+assert pb._val(ic_entry["value"]["SlotNum"]) == 12
+
+print(json.dumps({"ok": True}))
+`;
+    const out = execFileSync('python3', ['-c', pyScript], { encoding: 'utf8' });
+    const parsed = JSON.parse(out.trim());
+    assert.equal(parsed.ok, true);
+  });
+});
+
+
